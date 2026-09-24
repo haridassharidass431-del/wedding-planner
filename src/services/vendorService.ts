@@ -118,7 +118,12 @@ export const vendorService = {
       list = list.filter(v => v.priceTier === filters.priceTier);
     }
 
-    // 9. Amenities / Facilities booleans
+    // 9. Minimum Rating filter
+    if (filters.minRating != null && filters.minRating > 0) {
+      list = list.filter(v => v.demoRating >= filters.minRating!);
+    }
+
+    // 10. Amenities / Facilities booleans
     if (filters.acOnly) {
       list = list.filter(v => v.isAC === true);
     }
@@ -129,6 +134,64 @@ export const vendorService = {
       list = list.filter(v => 
         (v.diningCapacity && v.diningCapacity > 0) || 
         v.facilities.some(f => f.toLowerCase().includes('dining'))
+      );
+    }
+    if (filters.roomsOnly) {
+      list = list.filter(v => 
+        (v.roomsAvailable && v.roomsAvailable > 0) || 
+        v.facilities.some(f => f.toLowerCase().includes('room') || f.toLowerCase().includes('suite'))
+      );
+    }
+    if (filters.stageOnly) {
+      list = list.filter(v => 
+        v.facilities.some(f => f.toLowerCase().includes('stage'))
+      );
+    }
+    if (filters.decorationAvailable) {
+      list = list.filter(v => 
+        v.facilities.some(f => f.toLowerCase().includes('decor') || f.toLowerCase().includes('lighting') || f.toLowerCase().includes('arch'))
+      );
+    }
+
+    // 11. Photography Specific Filter
+    if (filters.photographyType && filters.photographyType !== 'all') {
+      const pKey = filters.photographyType.toLowerCase();
+      list = list.filter(v => 
+        v.facilities.some(f => f.toLowerCase().includes(pKey)) ||
+        v.tagline.toLowerCase().includes(pKey) ||
+        v.description.toLowerCase().includes(pKey)
+      );
+    }
+
+    // 12. Catering Specific Filters
+    if (filters.foodType && filters.foodType !== 'all') {
+      if (filters.foodType === 'veg') {
+        list = list.filter(v => 
+          v.facilities.some(f => f.toLowerCase().includes('pure vegetarian') || f.toLowerCase().includes('vegetarian'))
+        );
+      } else if (filters.foodType === 'non-veg') {
+        list = list.filter(v => 
+          v.facilities.some(f => f.toLowerCase().includes('non-veg'))
+        );
+      }
+    }
+    if (filters.cateringServiceType && filters.cateringServiceType !== 'all') {
+      const sKey = filters.cateringServiceType === 'banana-leaf' ? 'banana leaf' : 'buffet';
+      list = list.filter(v => 
+        v.facilities.some(f => f.toLowerCase().includes(sKey)) ||
+        v.description.toLowerCase().includes(sKey)
+      );
+    }
+
+    // 13. Decoration Specific Filter
+    if (filters.decorationType && filters.decorationType !== 'all') {
+      let dKey = 'flower';
+      if (filters.decorationType === 'traditional') dKey = 'temple';
+      else if (filters.decorationType === 'palace-theme') dKey = 'palace';
+      list = list.filter(v => 
+        v.facilities.some(f => f.toLowerCase().includes(dKey) || f.toLowerCase().includes(filters.decorationType!)) ||
+        v.description.toLowerCase().includes(dKey) ||
+        v.tagline.toLowerCase().includes(dKey)
       );
     }
 

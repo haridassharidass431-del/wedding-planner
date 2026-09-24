@@ -4,13 +4,24 @@ import { FilterSidebar } from '../components/search/FilterSidebar';
 import { MobileFilterDrawer } from '../components/search/MobileFilterDrawer';
 import { VendorGrid } from '../components/vendor/VendorGrid';
 import { vendorService } from '../services/vendorService';
-import { FilterState, initialFilterState } from '../types/filter';
-import { PartyPopper, SlidersHorizontal, Sparkles, MapPin, Calendar } from 'lucide-react';
+import { FilterState, initialFilterState, countActiveFilters } from '../types/filter';
+import { useLanguage } from '../context/LanguageContext';
+import { 
+  PartyPopper, 
+  SlidersHorizontal, 
+  Sparkles, 
+  MapPin, 
+  Calendar, 
+  Search, 
+  X,
+  RotateCcw
+} from 'lucide-react';
 import { formatDisplayDate } from '../utils/date';
 
 export const PartyHallsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const { t, language } = useLanguage();
 
   // Initialize filters strictly to 'party-hall'
   const [filters, setFilters] = useState<FilterState>(() => ({
@@ -20,6 +31,8 @@ export const PartyHallsPage: React.FC = () => {
     date: searchParams.get('date') || '2026-12-15',
     onlyAvailable: searchParams.get('available') === 'true',
   }));
+
+  const activeFilterCount = countActiveFilters(filters);
 
   useEffect(() => {
     const loc = searchParams.get('location');
@@ -58,14 +71,16 @@ export const PartyHallsPage: React.FC = () => {
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-gold-300 text-xs font-semibold backdrop-blur-sm border border-white/15 mb-3">
             <PartyPopper className="w-3.5 h-3.5 text-gold-400" />
-            <span>Dedicated Category View</span>
+            <span>{t('partyHalls')}</span>
           </div>
 
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold mb-2">
-            Party Halls & Banquet Spaces
+            {language === 'ta' ? 'பார்ட்டி மற்றும் வரவேற்பு ஹால்கள்' : 'Party Halls & Banquet Spaces'}
           </h1>
           <p className="text-sm sm:text-base text-plum-200/90 leading-relaxed">
-            Find the perfect hall for receptions, sangeet, engagements, and birthday gatherings. Intimate spaces with mood lighting, DJ setups, and flexible catering options.
+            {language === 'ta'
+              ? 'வரவேற்பு, நிச்சயதார்த்தம், பிறந்தநாள் மற்றும் குடும்ப விழாக்களுக்கான சிறந்த பார்ட்டி ஹால்கள்.'
+              : 'Find the perfect hall for receptions, sangeet, engagements, and birthday gatherings. Intimate spaces with mood lighting, DJ setups, and flexible catering options.'}
           </p>
 
           {/* Active criteria chips */}
@@ -73,20 +88,30 @@ export const PartyHallsPage: React.FC = () => {
             {filters.location && (
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 text-white">
                 <MapPin className="w-3 h-3 text-gold-300" />
-                <span>Location: {filters.location}</span>
+                <span>{filters.location}</span>
               </span>
             )}
             {filters.date && (
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 text-white">
                 <Calendar className="w-3 h-3 text-gold-300" />
-                <span>Target Date: {formatDisplayDate(filters.date)}</span>
+                <span>{formatDisplayDate(filters.date)}</span>
               </span>
             )}
             {filters.onlyAvailable && (
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-400/30 text-emerald-200 border border-emerald-400/40">
                 <Sparkles className="w-3 h-3 text-emerald-300" />
-                <span>Available Only</span>
+                <span>{t('availableOnly')}</span>
               </span>
+            )}
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 hover:bg-rose-500/30 transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>{t('clearAll')} ({activeFilterCount})</span>
+              </button>
             )}
           </div>
         </div>
@@ -107,33 +132,74 @@ export const PartyHallsPage: React.FC = () => {
 
         {/* Listings Section (8 cols) */}
         <div className="lg:col-span-8 space-y-5">
-          {/* Controls bar */}
-          <div className="bg-white p-4 rounded-2xl border border-plum-100 shadow-sm flex items-center justify-between gap-4">
-            <div className="text-xs sm:text-sm font-semibold text-slate-700">
-              Showing <strong className="text-plum-950">{partyHalls.length}</strong> Party Halls
+          {/* SEARCH & FILTER CONTROLS BAR */}
+          <div className="bg-white p-4 rounded-2xl border border-plum-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Search Input Box */}
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder={t('searchPlaceholder', 'Search party halls by name or location...')}
+                value={filters.searchQuery || ''}
+                onChange={(e) => setFilters({ ...filters, searchQuery: e.target.value })}
+                className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-plum-600 focus:outline-none font-medium"
+              />
+              {filters.searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setFilters({ ...filters, searchQuery: '' })}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 justify-between sm:justify-end">
+              {/* Visible Filter Button */}
               <button
+                type="button"
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 bg-gold-50 text-gold-950 rounded-xl text-xs font-bold border border-gold-200"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-gold-50 hover:bg-gold-100 text-amber-950 rounded-xl text-xs sm:text-sm font-bold border border-gold-200 shadow-sm transition-all active:scale-95"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-gold-700" />
-                <span>Filters ({partyHalls.length})</span>
+                <SlidersHorizontal className="w-4 h-4 text-amber-700" />
+                <span>{t('filter', 'Filter')}</span>
+                {activeFilterCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-900 text-white text-xs font-extrabold">
+                    {activeFilterCount}
+                  </span>
+                )}
               </button>
 
+              {/* Sort Dropdown */}
               <select
                 value={filters.sortBy}
                 onChange={(e) => setFilters({ ...filters, sortBy: e.target.value as any })}
-                className="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-plum-600 cursor-pointer"
+                className="px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-plum-600 cursor-pointer"
               >
-                <option value="recommended">Sort: Recommended</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="capacity-desc">Capacity: Highest First</option>
-                <option value="rating-desc">Rating: Highest First</option>
+                <option value="recommended">{language === 'ta' ? 'பரிந்துரைக்கப்பட்டது' : 'Sort: Recommended'}</option>
+                <option value="price-asc">{language === 'ta' ? 'விலை: குறைவு முதல் அதிகம்' : 'Price: Low to High'}</option>
+                <option value="price-desc">{language === 'ta' ? 'விலை: அதிகம் முதல் குறைவு' : 'Price: High to Low'}</option>
+                <option value="capacity-desc">{language === 'ta' ? 'அதிகக் கொள்ளளவு' : 'Capacity: Highest'}</option>
+                <option value="rating-desc">{language === 'ta' ? 'மதிப்பீடு: அதிகம்' : 'Rating: Highest'}</option>
               </select>
             </div>
+          </div>
+
+          {/* Results Summary Header */}
+          <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+            <span>
+              {language === 'ta' ? 'காட்டப்படும் முடிவுகள்' : 'Showing'} <strong className="text-plum-950 font-bold">{partyHalls.length}</strong> {t('partyHalls')}
+            </span>
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="font-semibold text-rose-600 hover:text-rose-800 underline"
+              >
+                {t('clearAll')}
+              </button>
+            )}
           </div>
 
           {/* Venues Grid */}
@@ -153,6 +219,7 @@ export const PartyHallsPage: React.FC = () => {
         onChange={setFilters}
         onReset={handleResetFilters}
         totalResults={partyHalls.length}
+        categoryMode="party-hall"
       />
     </div>
   );

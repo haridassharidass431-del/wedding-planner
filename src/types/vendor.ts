@@ -38,8 +38,16 @@ export interface Vendor {
   demoRating: number;
   demoReviewCount: number;
   contactPerson: string;
+  ownerFirstName?: string;
+  ownerLastName?: string;
   contactPhone: string;
   contactEmail: string;
+  city?: string;
+  district?: string;
+  pincode?: string;
+  maxPrice?: number;
+  mapCoordinates?: string;
+  preferredLanguage?: 'en' | 'ta';
   featured?: boolean;
   createdAt: string;
   updatedAt: string;

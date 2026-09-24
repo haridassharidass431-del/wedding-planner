@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { BookingProvider } from './context/BookingContext';
 import { FavoritesProvider } from './context/FavoritesContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { NotificationProvider } from './context/NotificationContext';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { MobileNav } from './components/common/MobileNav';
 import { SplashScreen } from './components/splash/SplashScreen';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { CustomerAIAssistantModal } from './components/ai/CustomerAIAssistantModal';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -41,9 +45,11 @@ export const App: React.FC = () => {
 
   return (
     <AuthProvider>
-      <BookingProvider>
-        <FavoritesProvider>
-          <BrowserRouter>
+      <LanguageProvider>
+        <BookingProvider>
+          <FavoritesProvider>
+            <NotificationProvider>
+              <BrowserRouter>
             <ScrollToTop />
 
             {/* Splash Screen */}
@@ -55,9 +61,9 @@ export const App: React.FC = () => {
             <div className="flex flex-col min-h-screen bg-haventra-bg selection:bg-plum-200">
               <Navbar />
 
-              <main className="flex-1">
+              <main className="flex-1 pb-16 lg:pb-0">
                 <Routes>
-                  {/* Customer Core Routes */}
+                  {/* Public Core Routes */}
                   <Route path="/" element={<HomePage />} />
                   <Route path="/wedding-halls" element={<WeddingHallsPage />} />
                   <Route path="/party-halls" element={<PartyHallsPage />} />
@@ -65,15 +71,43 @@ export const App: React.FC = () => {
                   <Route path="/category/:categorySlug" element={<CategoryExplorePage />} />
                   <Route path="/vendor/:vendorId" element={<VendorDetailsPage />} />
                   
-                  {/* Customer Portal */}
-                  <Route path="/profile" element={<CustomerProfilePage />} />
-                  <Route path="/bookings" element={<CustomerProfilePage />} />
+                  {/* Protected Customer Routes (Only Customers) */}
+                  <Route 
+                    path="/profile" 
+                    element={
+                      <ProtectedRoute allowedRoles={['customer']}>
+                        <CustomerProfilePage />
+                      </ProtectedRoute>
+                    } 
+                  />
+                  <Route 
+                    path="/bookings" 
+                    element={
+                      <ProtectedRoute allowedRoles={['customer']}>
+                        <CustomerProfilePage />
+                      </ProtectedRoute>
+                    } 
+                  />
 
-                  {/* Vendor Management */}
-                  <Route path="/vendor" element={<VendorDashboardPage />} />
+                  {/* Protected Vendor Management (Only Vendors) */}
+                  <Route 
+                    path="/vendor" 
+                    element={
+                      <ProtectedRoute allowedRoles={['vendor']}>
+                        <VendorDashboardPage />
+                      </ProtectedRoute>
+                    } 
+                  />
 
-                  {/* Admin Management */}
-                  <Route path="/admin" element={<AdminDashboardPage />} />
+                  {/* Protected Admin Management (Only Admins) */}
+                  <Route 
+                    path="/admin" 
+                    element={
+                      <ProtectedRoute allowedRoles={['admin']}>
+                        <AdminDashboardPage />
+                      </ProtectedRoute>
+                    } 
+                  />
 
                   {/* 404 Fallback */}
                   <Route path="*" element={<NotFoundPage />} />
@@ -84,11 +118,16 @@ export const App: React.FC = () => {
 
               {/* Mobile Bottom Navigation Bar */}
               <MobileNav />
+
+              {/* AI Wedding Assistant (Decision Support) */}
+              <CustomerAIAssistantModal />
             </div>
           </BrowserRouter>
+          </NotificationProvider>
         </FavoritesProvider>
       </BookingProvider>
-    </AuthProvider>
+    </LanguageProvider>
+  </AuthProvider>
   );
 };
 

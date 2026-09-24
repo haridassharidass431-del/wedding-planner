@@ -25,7 +25,9 @@ import {
   Clock, 
   Eye,
   Building2,
-  CalendarCheck
+  CalendarCheck,
+  Ban,
+  AlertTriangle
 } from 'lucide-react';
 import { BookingStatus } from '../types/booking';
 
@@ -34,6 +36,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [bookings, setBookings] = useState(() => bookingService.getAll());
   const [activeTab, setActiveTab] = useState<'vendors' | 'bookings' | 'categories' | 'locations' | 'users'>('vendors');
   const [searchQuery, setSearchQuery] = useState('');
+  const [adminBookingFilter, setAdminBookingFilter] = useState<'all' | BookingStatus>('all');
 
   // Modals
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -226,7 +229,7 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* ADMIN TABS */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto whitespace-nowrap">
         <button
           onClick={() => setActiveTab('vendors')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
@@ -364,52 +367,133 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: ALL ENQUIRIES */}
+      {/* TAB 2: ALL ENQUIRIES & BOOKING AUDIT */}
       {activeTab === 'bookings' && (
-        <div className="bg-white rounded-3xl border border-plum-100 p-6 shadow-sm space-y-4">
-          <h3 className="font-display font-bold text-lg text-slate-900">
-            Platform Booking & Enquiry Audit
-          </h3>
+        <div className="space-y-6">
+          {/* Booking Activity Breakdown KPI Row */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="bg-white p-4 rounded-2xl border border-plum-100 shadow-xs">
+              <span className="text-[10px] uppercase font-bold text-slate-400 block">Total</span>
+              <span className="text-xl font-bold font-display text-slate-900">{bookings.length}</span>
+            </div>
+            <div className="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/40 shadow-xs">
+              <span className="text-[10px] uppercase font-bold text-amber-700 block">Pending</span>
+              <span className="text-xl font-bold font-display text-amber-700">
+                {bookings.filter(b => b.status === 'pending').length}
+              </span>
+            </div>
+            <div className="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 shadow-xs">
+              <span className="text-[10px] uppercase font-bold text-emerald-700 block">Confirmed</span>
+              <span className="text-xl font-bold font-display text-emerald-700">
+                {bookings.filter(b => b.status === 'confirmed').length}
+              </span>
+            </div>
+            <div className="bg-white p-4 rounded-2xl border border-rose-200 bg-rose-50/40 shadow-xs">
+              <span className="text-[10px] uppercase font-bold text-rose-700 block">Declined</span>
+              <span className="text-xl font-bold font-display text-rose-700">
+                {bookings.filter(b => b.status === 'declined').length}
+              </span>
+            </div>
+            <div className="bg-white p-4 rounded-2xl border border-slate-200 bg-slate-100 shadow-xs">
+              <span className="text-[10px] uppercase font-bold text-slate-500 block">Cancelled</span>
+              <span className="text-xl font-bold font-display text-slate-700">
+                {bookings.filter(b => b.status === 'cancelled').length}
+              </span>
+            </div>
+            <div className="bg-white p-4 rounded-2xl border border-blue-200 bg-blue-50/40 shadow-xs">
+              <span className="text-[10px] uppercase font-bold text-blue-700 block">Completed</span>
+              <span className="text-xl font-bold font-display text-blue-700">
+                {bookings.filter(b => b.status === 'completed').length}
+              </span>
+            </div>
+          </div>
 
-          <div className="space-y-3">
-            {bookings.map((b) => (
-              <div
-                key={b.id}
-                className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-slate-600">{b.referenceNumber}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                    }`}>
-                      {b.status}
-                    </span>
-                  </div>
-                  <h4 className="font-bold text-sm text-slate-900">
-                    {b.customerName} → {b.vendorName}
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    Date: <strong>{formatDisplayDate(b.eventDate)}</strong> • Type: {b.eventType} • Guests: {b.guestCount}
-                  </p>
-                </div>
+          <div className="bg-white rounded-3xl border border-plum-100 p-6 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <h3 className="font-display font-bold text-lg text-slate-900">
+                Platform Booking Activity & Audit Trail
+              </h3>
 
-                <div className="flex items-center gap-2">
+              {/* Status Filter Buttons */}
+              <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-semibold">
+                {(['all', 'pending', 'confirmed', 'declined', 'cancelled', 'completed'] as const).map((st) => (
                   <button
-                    onClick={() => handleBookingStatus(b.id, 'confirmed')}
-                    className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold"
+                    key={st}
+                    onClick={() => setAdminBookingFilter(st)}
+                    className={`px-3 py-1 rounded-xl capitalize transition-all ${
+                      adminBookingFilter === st
+                        ? 'bg-plum-900 text-white font-bold shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
                   >
-                    Confirm
+                    {st}
                   </button>
-                  <button
-                    onClick={() => handleBookingStatus(b.id, 'declined')}
-                    className="px-3 py-1.5 bg-rose-100 text-rose-800 rounded-lg text-xs font-semibold"
-                  >
-                    Decline
-                  </button>
-                </div>
+                ))}
               </div>
-            ))}
+            </div>
+
+            <div className="space-y-3">
+              {bookings
+                .filter(b => adminBookingFilter === 'all' || b.status === adminBookingFilter)
+                .map((b) => (
+                <div
+                  key={b.id}
+                  className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5 max-w-2xl">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
+                        {b.referenceNumber}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        b.status === 'confirmed'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : b.status === 'declined'
+                          ? 'bg-rose-100 text-rose-800'
+                          : b.status === 'cancelled'
+                          ? 'bg-slate-200 text-slate-700'
+                          : b.status === 'completed'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {b.status}
+                      </span>
+                    </div>
+                    <h4 className="font-bold text-sm text-slate-900">
+                      {b.customerName} ({b.customerPhone}) → {b.vendorName}
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      Target Date: <strong>{formatDisplayDate(b.eventDate)}</strong> • Slot: {b.eventTime || 'Full Day'} • Guests: {b.guestCount}
+                    </p>
+
+                    {b.status === 'declined' && b.declineReason && (
+                      <p className="text-[11px] text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-200">
+                        <strong>Decline Reason:</strong> {b.declineReason}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {b.status !== 'confirmed' && (
+                      <button
+                        onClick={() => handleBookingStatus(b.id, 'confirmed')}
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-xs"
+                      >
+                        Confirm
+                      </button>
+                    )}
+                    {b.status !== 'declined' && (
+                      <button
+                        onClick={() => handleBookingStatus(b.id, 'declined')}
+                        className="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg text-xs font-semibold"
+                      >
+                        Decline
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

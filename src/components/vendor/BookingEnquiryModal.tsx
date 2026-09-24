@@ -33,9 +33,9 @@ export const BookingEnquiryModal: React.FC<BookingEnquiryModalProps> = ({
   const { createEnquiry } = useBookings();
 
   const [formData, setFormData] = useState<BookingFormData>({
-    customerName: user.name || 'Karthik & Priya',
-    customerEmail: user.email || 'karthik.priya.demo@haventra.test',
-    customerPhone: user.phone || '+91 98000 00001',
+    customerName: user?.name || 'Karthik & Priya',
+    customerEmail: user?.email || 'karthik.priya.demo@haventra.test',
+    customerPhone: user?.phone || '+91 98000 00001',
     eventDate: initialDate || '2026-12-15',
     eventType: 'Wedding & Reception',
     guestCount: 500,

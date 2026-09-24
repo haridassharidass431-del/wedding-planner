@@ -56,16 +56,16 @@ export const Modal: React.FC<ModalProps> = ({
       />
 
       {/* Modal Card */}
-      <div className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white rounded-3xl shadow-2xl border border-plum-100 overflow-hidden transform transition-all z-10 my-8`}>
+      <div className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-plum-100 overflow-hidden transform transition-all z-10 my-auto sm:my-8`}>
         {/* Header */}
-        <div className="flex items-start justify-between p-6 border-b border-slate-100">
+        <div className="flex items-start justify-between p-4 sm:p-6 border-b border-slate-100">
           <div>
-            {title && <h3 className="text-xl font-display font-bold text-plum-950">{title}</h3>}
-            {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
+            {title && <h3 className="text-lg sm:text-xl font-display font-bold text-plum-950">{title}</h3>}
+            {subtitle && <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="p-2 -mr-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
+            className="p-1.5 sm:p-2 -mr-1 sm:-mr-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -73,7 +73,7 @@ export const Modal: React.FC<ModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="p-6 max-h-[calc(85vh-120px)] overflow-y-auto">
+        <div className="p-4 sm:p-6 max-h-[calc(88vh-100px)] overflow-y-auto">
           {children}
         </div>
       </div>

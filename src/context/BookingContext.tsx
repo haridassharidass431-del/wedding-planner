@@ -9,6 +9,9 @@ interface BookingContextType {
   customerBookings: BookingEnquiry[];
   vendorBookings: (vendorId: string) => BookingEnquiry[];
   createEnquiry: (formData: BookingFormData, vendor: Vendor) => BookingEnquiry;
+  acceptBooking: (id: string) => { success: boolean; message?: string; booking?: BookingEnquiry };
+  declineBooking: (id: string, reason?: string) => { success: boolean; booking?: BookingEnquiry };
+  cancelBooking: (id: string, cancelledBy?: 'customer' | 'vendor') => { success: boolean; booking?: BookingEnquiry };
   updateStatus: (id: string, status: BookingStatus) => void;
 }
 
@@ -26,14 +29,28 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const createEnquiry = (formData: BookingFormData, vendor: Vendor): BookingEnquiry => {
-    return bookingService.createEnquiry(formData, vendor, user.id);
+    return bookingService.createEnquiry(formData, vendor, user?.id || 'cust-demo-1');
+  };
+
+  const acceptBooking = (id: string) => {
+    return bookingService.acceptBooking(id);
+  };
+
+  const declineBooking = (id: string, reason?: string) => {
+    return bookingService.declineBooking(id, reason);
+  };
+
+  const cancelBooking = (id: string, cancelledBy: 'customer' | 'vendor' = 'customer') => {
+    return bookingService.cancelBooking(id, cancelledBy);
   };
 
   const updateStatus = (id: string, status: BookingStatus) => {
     bookingService.updateStatus(id, status);
   };
 
-  const customerBookings = bookings.filter(b => b.customerId === user.id);
+  const customerBookings = user 
+    ? bookings.filter(b => b.customerId === user.id || b.customerEmail === user.email) 
+    : bookings.filter(b => b.customerId === 'cust-demo-1');
 
   const vendorBookings = (vendorId: string) => {
     return bookings.filter(b => b.vendorId === vendorId);
@@ -46,6 +63,9 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         customerBookings,
         vendorBookings,
         createEnquiry,
+        acceptBooking,
+        declineBooking,
+        cancelBooking,
         updateStatus,
       }}
     >

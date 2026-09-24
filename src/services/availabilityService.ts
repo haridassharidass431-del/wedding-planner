@@ -81,6 +81,59 @@ export const availabilityService = {
     setStorageItem(STORAGE_KEY, updatedList);
   },
 
+  /**
+   * Evaluates the visual display state for a specific vendor and date:
+   * - 'past': Date has already passed (GRAY - not selectable)
+   * - 'booked': Already booked or vendor-blocked (RED - not selectable)
+   * - 'available': Open for wedding/event booking (GREEN - selectable)
+   */
+  getDateVisualState(vendorId: string, dateStr: string): 'available' | 'booked' | 'past' {
+    if (!dateStr) return 'available';
+    
+    // Calculate today's date in local YYYY-MM-DD
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    
+    if (dateStr < todayStr) {
+      return 'past';
+    }
+
+    const rawStatus = this.getStatus(vendorId, dateStr);
+    if (rawStatus === 'booked' || rawStatus === 'blocked') {
+      return 'booked';
+    }
+
+    return 'available';
+  },
+
+  /**
+   * Atomically locks a date for a confirmed booking.
+   * Prevents race conditions and double-booking.
+   * 
+   * BACKEND INTEGRATION REQUIREMENT:
+   * In production Supabase PostgreSQL, this is strictly enforced by:
+   * CREATE UNIQUE INDEX idx_confirmed_hall_date ON bookings (vendor_id, event_date) WHERE status = 'confirmed';
+   */
+  lockDate(vendorId: string, dateStr: string): { success: boolean; message?: string } {
+    const visualState = this.getDateVisualState(vendorId, dateStr);
+    if (visualState === 'past') {
+      return { success: false, message: 'Cannot book a date in the past.' };
+    }
+    if (visualState === 'booked') {
+      return { success: false, message: 'This date is already booked or blocked by the venue.' };
+    }
+
+    this.setStatus(vendorId, dateStr, 'booked', 'Confirmed Event Booking');
+    return { success: true };
+  },
+
+  /**
+   * Releases a date when a booking is declined or cancelled, returning it to 'available'.
+   */
+  releaseDate(vendorId: string, dateStr: string): void {
+    this.setStatus(vendorId, dateStr, 'available');
+  },
+
   subscribe(callback: (items: VendorAvailability[]) => void): () => void {
     return subscribeStorage(STORAGE_KEY, callback);
   }

@@ -12,6 +12,23 @@ dist
 dist-ssr
 *.local
 
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.secret
+secrets.*
+
+# Supabase / API keys / credentials
+auth.json
+service-account-*.json
+*.service-account.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

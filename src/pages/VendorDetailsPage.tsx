@@ -4,9 +4,10 @@ import { vendorService } from '../services/vendorService';
 import { availabilityService } from '../services/availabilityService';
 import { VendorGallery } from '../components/vendor/VendorGallery';
 import { AvailabilityCalendar } from '../components/vendor/AvailabilityCalendar';
-import { BookingEnquiryModal } from '../components/vendor/BookingEnquiryModal';
+import { HallBookingCalendarModal } from '../components/vendor/HallBookingCalendarModal';
 import { DemoNoticeBadge } from '../components/common/DemoNoticeBadge';
 import { useFavorites } from '../context/FavoritesContext';
+import { useLanguage } from '../context/LanguageContext';
 import { formatINR } from '../utils/currency';
 import { formatDisplayDate } from '../utils/date';
 import { 
@@ -38,6 +39,7 @@ export const VendorDetailsPage: React.FC = () => {
   const [copiedLink, setCopiedLink] = useState(false);
 
   const { isSaved, toggleFavorite } = useFavorites();
+  const { t, language } = useLanguage();
 
   const vendor = vendorService.getById(vendorId || '');
 
@@ -67,7 +69,7 @@ export const VendorDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 lg:pb-8 space-y-8">
       {/* Top Breadcrumbs & Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <Link
@@ -254,15 +256,15 @@ export const VendorDetailsPage: React.FC = () => {
                 onClick={() => setEnquiryModalOpen(true)}
                 className="w-full py-3.5 px-4 bg-plum-900 hover:bg-plum-950 text-white font-bold text-sm rounded-2xl shadow-lg shadow-plum-950/20 transition-all flex items-center justify-center gap-2 active:scale-95"
               >
-                <Send className="w-4 h-4" />
-                <span>Send Booking Enquiry</span>
+                <Calendar className="w-4 h-4 text-gold-400" />
+                <span>{t('bookHall', 'Book Hall')}</span>
               </button>
 
               <button
                 onClick={() => setEnquiryModalOpen(true)}
                 className="w-full py-2.5 px-4 bg-plum-50 hover:bg-plum-100 text-plum-900 font-bold text-xs rounded-xl transition-all"
               >
-                Request Slot Quotation
+                {t('selectBookingDate', 'Select Booking Date')}
               </button>
             </div>
 
@@ -285,8 +287,32 @@ export const VendorDetailsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Booking Enquiry Modal */}
-      <BookingEnquiryModal
+      {/* Mobile Sticky Booking Bottom Bar */}
+      <aside 
+        aria-label="Mobile Quick Booking Bar"
+        className="lg:hidden fixed bottom-14 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-plum-100 px-4 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] flex items-center justify-between"
+      >
+        <div>
+          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Starting from</span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-base font-extrabold text-plum-950 font-display">
+              {formatINR(vendor.startingPrice)}
+            </span>
+            <span className="text-[10px] text-slate-500 font-medium">/{vendor.priceUnit}</span>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setEnquiryModalOpen(true)}
+          className="px-5 py-2.5 bg-plum-900 hover:bg-plum-950 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-1.5 transition-all"
+        >
+          <Calendar className="w-3.5 h-3.5 text-gold-400" />
+          <span>{t('bookHall', 'Book Hall')}</span>
+        </button>
+      </aside>
+
+      {/* Interactive Hall Booking Calendar Modal */}
+      <HallBookingCalendarModal
         isOpen={enquiryModalOpen}
         onClose={() => setEnquiryModalOpen(false)}
         vendor={vendor}
