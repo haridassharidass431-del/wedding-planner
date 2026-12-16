@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-haventra-maroon: #7c1d26;
+  --color-haventra-maroon-dark: #581219;
+  --color-haventra-gold: #c8922a;
+  --color-haventra-gold-soft: #f5e6c4;
+  --color-haventra-ivory: #fcf9f2;
+  --color-haventra-sand: #f4ece0;
+  --color-haventra-ink: #1b1615;
+  --color-haventra-muted: #5f5551;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fcf9f2;
+  color: #1b1615;
+  font-family: "Plus Jakarta Sans", "Noto Sans Tamil", "Nirmala UI", "Latha",
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: "Cormorant Garamond", "Noto Sans Tamil", "Nirmala UI", Georgia,
+    serif;
+}
