@@ -42,7 +42,7 @@ export async function PATCH(
 
     const { data: existing, error: fetchErr } = await supabase
       .from("bookings")
-      .select("id, customer_id, vendor_id, status")
+      .select("id, customer_id, vendor_id, event_date, status, booking_reference")
       .eq("id", id)
       .single();
 
@@ -59,7 +59,6 @@ export async function PATCH(
     const isCustomer = existing.customer_id === ctx.userId;
     const isVendorOwner = vendor?.owner_id === ctx.userId;
     const isAdminManager = hasStaffPermission(ctx, "can_manage_bookings");
-
     const requestedStatus = parsed.data.status;
 
     if (isCustomer && !isVendorOwner && !isAdminManager) {
@@ -91,6 +90,30 @@ export async function PATCH(
     if (updateErr) {
       return NextResponse.json({ error: updateErr.message }, { status: 400 });
     }
+
+    // Lock availability date when vendor accepts; release if cancelled/rejected
+    if (requestedStatus === "accepted") {
+      await supabase.from("vendor_availability").upsert(
+        {
+          vendor_id: existing.vendor_id,
+          available_date: existing.event_date,
+          status: "booked",
+          note: `Booked (${existing.booking_reference})`,
+        },
+        { onConflict: "vendor_id,available_date" }
+      );
+    }
+
+    await supabase.from("booking_status_history").insert({
+      booking_id: id,
+      previous_status: existing.status,
+      new_status: requestedStatus,
+      changed_by: ctx.userId,
+      note:
+        parsed.data.vendorNotes ??
+        parsed.data.cancellationReason ??
+        `Status changed to ${requestedStatus}`,
+    });
 
     await supabase.from("activity_logs").insert({
       actor_id: ctx.userId,

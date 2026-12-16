@@ -51,7 +51,7 @@ export function VendorRegisterClient() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="space-y-6 max-w-3xl">
       <div className="mb-6">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5E6C4] px-3 py-1 text-xs font-semibold text-[#6E490E]">
           <Store className="h-3.5 w-3.5 text-[#7C1D26]" />

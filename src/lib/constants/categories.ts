@@ -1,3 +1,20 @@
+export interface EventTypeOption {
+  slug: string;
+  nameEn: string;
+  nameTa: string;
+  badgeEn: string;
+  badgeTa: string;
+}
+
+export const EVENT_OCCASIONS: EventTypeOption[] = [
+  { slug: "wedding", nameEn: "Wedding", nameTa: "திருமணம்", badgeEn: "Muhurtham", badgeTa: "முகூர்த்தம்" },
+  { slug: "engagement", nameEn: "Engagement", nameTa: "நிச்சயதார்த்தம்", badgeEn: "Nichayathartham", badgeTa: "சடங்கு" },
+  { slug: "birthday", nameEn: "Birthday", nameTa: "பிறந்தநாள்", badgeEn: "Celebration", badgeTa: "கொண்டாட்டம்" },
+  { slug: "corporate", nameEn: "Corporate", nameTa: "நிறுவன நிகழ்வு", badgeEn: "Business", badgeTa: "வணிகம்" },
+  { slug: "baby-shower", nameEn: "Baby Shower", nameTa: "வளைகாப்பு", badgeEn: "Valaikappu", badgeTa: "வளைகாப்பு" },
+  { slug: "housewarming", nameEn: "Housewarming", nameTa: "கிரகப்பிரவேசம்", badgeEn: "Grihapravesam", badgeTa: "புதுமனை" },
+];
+
 export interface EventCategory {
   slug: string;
   nameEn: string;

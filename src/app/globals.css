@@ -22,6 +22,15 @@ body {
     system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+.reels-feed {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.reels-feed::-webkit-scrollbar {
+  display: none;
+}
+
 .font-display {
   font-family: "Cormorant Garamond", "Noto Sans Tamil", "Nirmala UI", Georgia,
     serif;

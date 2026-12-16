@@ -25,40 +25,47 @@ const ICON_MAP: Record<EventCategory["iconKey"], React.ComponentType<{ className
   lamp: Lamp,
 };
 
+const SHORT_LABELS: Record<string, { en: string; ta: string }> = {
+  "kalyana-mandapam": { en: "Venues", ta: "மண்டபம்" },
+  "catering-virundhu": { en: "Catering", ta: "உணவு" },
+  "photography-cinema": { en: "Photo", ta: "புகைப்படம்" },
+  "bridal-makeup": { en: "Makeup", ta: "அலங்காரம்" },
+  "floral-stage-decor": { en: "Decor", ta: "பூ அலங்காரம்" },
+  "nadaswaram-music": { en: "Music", ta: "இசை" },
+  "mehandi-sangeet": { en: "Mehendi", ta: "மெஹந்தி" },
+  "lighting-sound": { en: "Sound", ta: "ஒலி & ஒளி" },
+};
+
 export function CategoryGrid() {
-  const { locale, t } = useLanguage();
+  const { locale } = useLanguage();
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-[#1B1615] sm:text-3xl">
-            {t.sections.categoriesTitle}
-          </h2>
-          <p className="mt-1 text-sm text-[#5F5551]">
-            {t.sections.categoriesSubtitle}
-          </p>
-        </div>
+    <section className="rounded-2xl border border-[#E8DBC5] bg-white px-4 py-4 sm:px-5">
+      <div className="mb-3">
+        <h2 className="text-sm font-bold text-[#1B1615]">
+          {locale === "ta" ? "பிரிவுகள்" : "Categories"}
+        </h2>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-1">
         {EVENT_CATEGORIES.map((category) => {
           const Icon = ICON_MAP[category.iconKey];
           return (
             <Link
               key={category.slug}
               href={`/explore?category=${category.slug}`}
-              className="group rounded-2xl border border-[#E8DBC5] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#C8922A] hover:shadow-md"
+              className="group flex w-[76px] shrink-0 flex-col items-center gap-2 text-center"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBF4E6] text-[#7C1D26] group-hover:bg-[#7C1D26] group-hover:text-white transition">
-                <Icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 text-base font-bold text-[#1B1615] group-hover:text-[#7C1D26] transition">
-                {locale === "ta" ? category.nameTa : category.nameEn}
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#5F5551]">
-                {locale === "ta" ? category.summaryTa : category.summaryEn}
-              </p>
+              <span className="rounded-full bg-gradient-to-tr from-[#C8922A] via-[#7C1D26] to-[#E9C46A] p-[2px] transition group-hover:scale-105">
+                <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-white bg-[#FCF9F2] text-[#7C1D26]">
+                  <Icon className="h-6 w-6" />
+                </span>
+              </span>
+              <span className="line-clamp-2 text-[10px] font-medium leading-tight text-[#3F3735] group-hover:text-[#7C1D26]">
+                {locale === "ta"
+                  ? SHORT_LABELS[category.slug]?.ta ?? category.nameTa
+                  : SHORT_LABELS[category.slug]?.en ?? category.nameEn}
+              </span>
             </Link>
           );
         })}

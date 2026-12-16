@@ -2,6 +2,8 @@ export type Locale = "en" | "ta";
 
 export type UserRole = "customer" | "vendor" | "staff" | "admin";
 
+export type AccountMode = "customer" | "vendor";
+
 export type VendorApprovalStatus =
   | "pending"
   | "approved"
@@ -14,6 +16,8 @@ export type BookingStatus =
   | "rejected"
   | "cancelled"
   | "completed";
+
+export type AvailabilityStatus = "available" | "booked" | "blocked";
 
 export type SmsProviderKind = "none" | "twilio" | "msg91";
 
@@ -28,6 +32,7 @@ export interface StaffPermissionSet {
 export interface UserProfile {
   id: string;
   role: UserRole;
+  active_mode: AccountMode;
   full_name: string | null;
   email: string | null;
   email_verified: boolean;
@@ -39,6 +44,21 @@ export interface UserProfile {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface AccountSessionSummary {
+  isAuthenticated: boolean;
+  userId: string | null;
+  fullName: string | null;
+  email: string | null;
+  role: UserRole | null;
+  activeMode: AccountMode;
+  emailVerified: boolean;
+  mobileVerified: boolean;
+  vendorId: string | null;
+  vendorStatus: VendorApprovalStatus | "none";
+  vendorSlug: string | null;
+  vendorName: string | null;
 }
 
 export interface VendorSummary {
@@ -70,6 +90,17 @@ export interface VendorServiceItem {
   price_unit: string;
   capacity_min: number | null;
   capacity_max: number | null;
+  is_active: boolean;
+}
+
+export interface ServicePackageItem {
+  id: string;
+  vendor_id: string;
+  service_id: string | null;
+  package_name_en: string;
+  package_name_ta: string | null;
+  price_inr: number;
+  inclusions: string[];
   is_active: boolean;
 }
 
@@ -105,5 +136,29 @@ export interface BookingRecord {
   customer_notes: string | null;
   vendor_notes: string | null;
   status: BookingStatus;
+  created_at: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  user_id: string;
+  title_en: string;
+  title_ta: string | null;
+  body_en: string;
+  body_ta: string | null;
+  category: "booking" | "approval" | "payment" | "review" | "support" | "system";
+  link_url: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface SupportTicketItem {
+  id: string;
+  user_id: string;
+  role_context: "customer" | "vendor";
+  subject: string;
+  message: string;
+  status: "open" | "in_progress" | "resolved" | "closed";
+  admin_response: string | null;
   created_at: string;
 }

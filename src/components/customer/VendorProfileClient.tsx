@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
+import { EVENT_OCCASIONS } from "@/lib/constants/categories";
+import { TAMIL_NADU_DISTRICTS } from "@/lib/constants/districts";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { formatINR } from "@/lib/utils/format";
 import type { VendorServiceItem, VendorSummary } from "@/types/domain";
@@ -31,11 +33,19 @@ export function VendorProfileClient({
     services[0]?.id ?? ""
   );
   const [eventDate, setEventDate] = useState("");
-  const [eventType, setEventType] = useState("Wedding / Muhurtham");
-  const [guestCount, setGuestCount] = useState("300");
+  const [eventType, setEventType] = useState("Wedding");
+  const [guestCount, setGuestCount] = useState("");
   const [notes, setNotes] = useState("");
   const [bookingMessage, setBookingMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const district = TAMIL_NADU_DISTRICTS.find(
+    (item) => item.slug === vendor.district
+  );
+  const districtLabel = district
+    ? locale === "ta"
+      ? district.nameTa
+      : district.nameEn
+    : vendor.district;
 
   async function handleBookingSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -61,7 +71,9 @@ export function VendorProfileClient({
         setBookingMessage(data.error ?? "Unable to submit booking.");
       } else {
         setBookingMessage(
-          `Booking request created: ${data.booking.booking_reference}`
+          locale === "ta"
+            ? `முன்பதிவு கோரிக்கை அனுப்பப்பட்டது: ${data.booking.booking_reference}`
+            : `Booking request sent: ${data.booking.booking_reference}`
         );
       }
     } catch {
@@ -72,18 +84,18 @@ export function VendorProfileClient({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="space-y-4">
       <div className="mb-4 text-xs text-[#5F5551]">
         <Link href="/explore" className="hover:text-[#7C1D26]">
           ← {locale === "ta" ? "விற்பனையாளர்களுக்குத் திரும்பு" : "Back to Explore"}
         </Link>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         {/* Left: Vendor Details, Packages, Reviews */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="order-2 space-y-5 xl:order-1">
           <div className="overflow-hidden rounded-2xl border border-[#E8DBC5] bg-white shadow-xs">
-            <div className="relative h-64 sm:h-80 w-full bg-[#EFE5D5]">
+            <div className="relative h-56 w-full bg-[#EFE5D5] sm:h-72">
               {vendor.cover_image_url && (
                 <Image
                   src={vendor.cover_image_url}
@@ -95,11 +107,11 @@ export function VendorProfileClient({
               )}
               <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#1B1615]/85 px-3 py-1 text-xs font-semibold text-[#F5E6C4]">
                 <BadgeCheck className="h-4 w-4 text-[#E9C46A]" />
-                <span>HAVENTRA Verified Vendor</span>
+                <span>{locale === "ta" ? "சரிபார்க்கப்பட்டது" : "Verified"}</span>
               </div>
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h1 className="font-display text-2xl font-bold text-[#1B1615] sm:text-3xl">
@@ -107,11 +119,10 @@ export function VendorProfileClient({
                       ? vendor.business_name_ta
                       : vendor.business_name_en}
                   </h1>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#5F5551]">
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-[#5F5551]">
                     <MapPin className="h-4 w-4 text-[#7C1D26]" />
                     <span>
-                      {vendor.city_area ? `${vendor.city_area}, ` : ""}
-                      {vendor.district}
+                      {[vendor.city_area, districtLabel].filter(Boolean).join(" • ")}
                     </span>
                   </p>
                 </div>
@@ -127,7 +138,7 @@ export function VendorProfileClient({
                 ) : null}
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#3F3735]">
+              <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#3F3735]">
                 {locale === "ta" && vendor.description_ta
                   ? vendor.description_ta
                   : vendor.description_en}
@@ -136,18 +147,16 @@ export function VendorProfileClient({
           </div>
 
           {/* Services & INR Packages */}
-          <section className="rounded-2xl border border-[#E8DBC5] bg-white p-6">
-            <h2 className="font-display text-2xl font-bold text-[#1B1615]">
-              {locale === "ta"
-                ? "சேவைகள் & கட்டண விவரங்கள் (INR)"
-                : "Services & Packages (INR)"}
+          <section className="rounded-2xl border border-[#E8DBC5] bg-white p-4 sm:p-5">
+            <h2 className="text-lg font-bold text-[#1B1615]">
+              {locale === "ta" ? "சேவைகள் & கட்டணம்" : "Services & prices"}
             </h2>
             <div className="mt-4 space-y-3">
               {services.length > 0 ? (
                 services.map((srv) => (
                   <div
                     key={srv.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#EFE5D5] bg-[#FCF9F2] p-4"
+                    className="flex flex-col justify-between gap-2 rounded-xl border border-[#EFE5D5] bg-[#FCF9F2] p-3 sm:flex-row sm:items-center"
                   >
                     <div>
                       <h3 className="text-sm font-bold text-[#1B1615]">
@@ -155,7 +164,7 @@ export function VendorProfileClient({
                           ? srv.title_ta
                           : srv.title_en}
                       </h3>
-                      <p className="mt-1 text-xs text-[#5F5551]">
+                      <p className="mt-1 line-clamp-1 text-xs text-[#5F5551]">
                         {locale === "ta" && srv.description_ta
                           ? srv.description_ta
                           : srv.description_en}
@@ -193,22 +202,11 @@ export function VendorProfileClient({
             </div>
           </section>
 
-          {/* Verified Reviews Placeholder */}
-          <section className="rounded-2xl border border-[#E8DBC5] bg-white p-6">
-            <h2 className="font-display text-2xl font-bold text-[#1B1615]">
-              {locale === "ta" ? "வாடிக்கையாளர் மதிப்பீடுகள்" : "Verified Customer Reviews"}
-            </h2>
-            <p className="mt-2 text-xs text-[#5F5551]">
-              {locale === "ta"
-                ? "நிறைவடைந்த முன்பதிவுகளுக்கு மட்டுமே வாடிக்கையாளர்கள் மதிப்பீடு வழங்க முடியும்."
-                : "Only customers with completed HAVENTRA bookings can submit verified ratings and reviews."}
-            </p>
-          </section>
         </div>
 
         {/* Right: Dual-OTP Gated Booking Request Card */}
-        <aside className="lg:col-span-1">
-          <div className="sticky top-24 rounded-2xl border border-[#DFCDAE] bg-white p-6 shadow-sm">
+        <aside className="order-1 xl:order-2">
+          <div className="rounded-2xl border border-[#DFCDAE] bg-white p-4 shadow-sm xl:sticky xl:top-24">
             <div className="flex items-center justify-between border-b border-[#F4ECE0] pb-4">
               <div>
                 <p className="text-xs text-[#8A7D77]">
@@ -228,14 +226,14 @@ export function VendorProfileClient({
                     <Lock className="h-4 w-4 shrink-0" />
                     <span>
                       {locale === "ta"
-                        ? "முன்பதிவுக்கு உள்நுழைவு & இரட்டை OTP அவசியம்"
-                        : "Login & Dual OTP Required to Book"}
+                        ? "முன்பதிவுக்கு உள்நுழைக"
+                        : "Sign in to book"}
                     </span>
                   </div>
-                  <p className="mt-2 leading-relaxed">
+                  <p className="mt-1 leading-relaxed">
                     {locale === "ta"
-                      ? "முன்பதிவு கோரிக்கை அனுப்புவதற்கு முன் Gmail OTP மற்றும் மொபைல் OTP இரண்டும் சரிபார்க்கப்பட வேண்டும்."
-                      : "Guests can browse freely. Before booking, HAVENTRA verifies both Gmail OTP and Mobile OTP on the server."}
+                      ? "மின்னஞ்சல் மற்றும் மொபைலைச் சரிபார்த்த பிறகு முன்பதிவு செய்யலாம்."
+                      : "Verify your email and phone to send a booking request."}
                   </p>
                 </div>
                 <Link
@@ -245,17 +243,17 @@ export function VendorProfileClient({
                   <ShieldCheck className="h-4 w-4" />
                   <span>
                     {locale === "ta"
-                      ? "உள்நுழைந்து சரிபார்க்கவும்"
-                      : "Sign In & Verify Account"}
+                      ? "உள்நுழைக"
+                      : "Sign in"}
                   </span>
                 </Link>
               </div>
             ) : (
-              <form onSubmit={handleBookingSubmit} className="mt-5 space-y-4">
+              <form onSubmit={handleBookingSubmit} className="mt-4 space-y-3">
                 {services.length > 0 && (
                   <div>
                     <label className="block text-xs font-semibold text-[#3F3735]">
-                      Select Package
+                      {locale === "ta" ? "சேவை" : "Package"}
                     </label>
                     <select
                       value={selectedServiceId}
@@ -264,7 +262,8 @@ export function VendorProfileClient({
                     >
                       {services.map((s) => (
                         <option key={s.id} value={s.id}>
-                          {s.title_en} ({formatINR(s.price_inr)})
+                          {locale === "ta" && s.title_ta ? s.title_ta : s.title_en}{" "}
+                          ({formatINR(s.price_inr)})
                         </option>
                       ))}
                     </select>
@@ -273,7 +272,7 @@ export function VendorProfileClient({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#3F3735]">
-                    Event Date (IST)
+                    {locale === "ta" ? "நிகழ்வு தேதி" : "Event date"}
                   </label>
                   <input
                     type="date"
@@ -286,49 +285,67 @@ export function VendorProfileClient({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#3F3735]">
-                    Event Type
+                    {locale === "ta" ? "நிகழ்வு வகை" : "Event type"}
                   </label>
-                  <input
-                    type="text"
-                    required
+                  <select
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3 py-2 text-sm"
-                  />
+                  >
+                    {EVENT_OCCASIONS.map((occasion) => (
+                      <option key={occasion.slug} value={occasion.nameEn}>
+                        {locale === "ta" ? occasion.nameTa : occasion.nameEn}
+                      </option>
+                    ))}
+                    <option value="Other">
+                      {locale === "ta" ? "மற்றவை" : "Other"}
+                    </option>
+                  </select>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#3F3735]">
-                    Estimated Guests
-                  </label>
-                  <input
-                    type="number"
-                    min={10}
-                    value={guestCount}
-                    onChange={(e) => setGuestCount(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#3F3735]">
-                    Requirements / Notes
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3 py-2 text-sm"
-                    placeholder="Muhurtham timing, stage setup notes..."
-                  />
-                </div>
+                <details className="rounded-xl border border-[#EFE5D5] px-3 py-2">
+                  <summary className="cursor-pointer text-xs font-semibold text-[#5F5551]">
+                    {locale === "ta" ? "கூடுதல் விவரங்கள்" : "More details"}
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#3F3735]">
+                        {locale === "ta" ? "விருந்தினர் எண்ணிக்கை" : "Guests"}
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={guestCount}
+                        onChange={(e) => setGuestCount(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#3F3735]">
+                        {locale === "ta" ? "குறிப்புகள்" : "Notes"}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                </details>
 
                 <button
                   type="submit"
                   disabled={submitting}
                   className="w-full rounded-xl bg-[#7C1D26] px-4 py-3 text-sm font-semibold text-white hover:bg-[#581219] disabled:opacity-60"
                 >
-                  {submitting ? "Submitting..." : "Request Event Booking"}
+                  {submitting
+                    ? locale === "ta"
+                      ? "அனுப்புகிறது..."
+                      : "Sending..."
+                    : locale === "ta"
+                      ? "முன்பதிவு கோருக"
+                      : "Request booking"}
                 </button>
 
                 {bookingMessage && (

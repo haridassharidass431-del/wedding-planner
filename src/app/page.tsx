@@ -4,8 +4,6 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { FeaturedVendors } from "@/components/home/FeaturedVendors";
-import { ReelsPreview } from "@/components/home/ReelsPreview";
-import { TrustSecuritySection } from "@/components/home/TrustSecuritySection";
 import type { VendorSummary } from "@/types/domain";
 
 async function loadFeaturedVendors(): Promise<{
@@ -28,7 +26,7 @@ async function loadFeaturedVendors(): Promise<{
     )
     .eq("approval_status", "approved")
     .order("is_featured", { ascending: false })
-    .limit(6);
+    .limit(4);
 
   if (!data || data.length === 0) {
     return { vendors: SHOWCASE_VENDORS, isPreviewData: true };
@@ -41,12 +39,10 @@ export default async function HomePage() {
   const { vendors, isPreviewData } = await loadFeaturedVendors();
 
   return (
-    <div>
+    <div className="space-y-5">
       <HeroSearch />
       <CategoryGrid />
       <FeaturedVendors vendors={vendors} isPreviewData={isPreviewData} />
-      <ReelsPreview />
-      <TrustSecuritySection />
     </div>
   );
 }

@@ -43,7 +43,7 @@ export function ProfileClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-6">
+    <div className="space-y-6 max-w-3xl">
       <div>
         <h1 className="font-display text-3xl font-bold text-[#1B1615]">
           {locale === "ta" ? "என் சுயவிவரம்" : "My HAVENTRA Profile"}

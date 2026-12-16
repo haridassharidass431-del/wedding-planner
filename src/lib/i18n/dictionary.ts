@@ -2,14 +2,34 @@ import type { Locale } from "@/types/domain";
 
 export interface Dictionary {
   nav: {
+    home: string;
     explore: string;
     reels: string;
+    customerPortal: string;
     bookings: string;
+    favorites: string;
+    notifications: string;
+    support: string;
     vendorPortal: string;
     adminPortal: string;
     profile: string;
+    settings: string;
     signIn: string;
+    logout: string;
     partnerWithUs: string;
+  };
+  modeSwitcher: {
+    myAccount: string;
+    customerMode: string;
+    switchToVendor: string;
+    switchToCustomer: string;
+    becomeVendor: string;
+    pendingApproval: string;
+    myProfile: string;
+    settings: string;
+    logout: string;
+    activeModeBadgeCustomer: string;
+    activeModeBadgeVendor: string;
   };
   hero: {
     badge: string;
@@ -22,6 +42,7 @@ export interface Dictionary {
     browseGuestNote: string;
   };
   sections: {
+    occasionsTitle: string;
     categoriesTitle: string;
     categoriesSubtitle: string;
     featuredTitle: string;
@@ -34,6 +55,10 @@ export interface Dictionary {
     trustSubtitle: string;
     portalsTitle: string;
     portalsSubtitle: string;
+    recommendedTitle: string;
+    recommendedSubtitle: string;
+    thiruvarurLaunchTitle: string;
+    thiruvarurLaunchDesc: string;
   };
   trust: {
     guestTitle: string;
@@ -49,11 +74,20 @@ export interface Dictionary {
     verifiedBadge: string;
     startingFrom: string;
     viewProfile: string;
+    saveFavorite: string;
+    savedFavorite: string;
     reviews: string;
   };
   auth: {
     title: string;
     subtitle: string;
+    passwordTab: string;
+    otpTab: string;
+    emailLabel: string;
+    passwordLabel: string;
+    fullNameLabel: string;
+    signInBtn: string;
+    signUpBtn: string;
     gmailLabel: string;
     gmailPlaceholder: string;
     sendGmailOtp: string;
@@ -63,6 +97,52 @@ export interface Dictionary {
     pendingSmsTitle: string;
     pendingSmsDesc: string;
     bookingGateNotice: string;
+  };
+  customer: {
+    dashboardTitle: string;
+    dashboardSubtitle: string;
+    bookingsTitle: string;
+    bookingsSubtitle: string;
+    favoritesTitle: string;
+    favoritesSubtitle: string;
+    notificationsTitle: string;
+    supportTitle: string;
+    settingsTitle: string;
+    noBookings: string;
+    noFavorites: string;
+  };
+  vendorPortal: {
+    title: string;
+    subtitle: string;
+    registerCta: string;
+    approvalNotice: string;
+    tabs: {
+      overview: string;
+      profile: string;
+      services: string;
+      availability: string;
+      bookings: string;
+      earnings: string;
+      reviews: string;
+      support: string;
+    };
+  };
+  adminPortal: {
+    title: string;
+    subtitle: string;
+    tabs: {
+      analytics: string;
+      approvals: string;
+      customers: string;
+      vendors: string;
+      bookings: string;
+      categories: string;
+      payments: string;
+      commissions: string;
+      reviews: string;
+      audit: string;
+      settings: string;
+    };
   };
   footer: {
     tagline: string;
@@ -76,177 +156,347 @@ export interface Dictionary {
 
 const en: Dictionary = {
   nav: {
-    explore: "Explore Vendors",
-    reels: "Event Reels",
-    bookings: "My Bookings",
-    vendorPortal: "Vendor Portal",
-    adminPortal: "Admin",
-    profile: "Profile",
+    home: "Feed",
+    explore: "Explore",
+    reels: "Reels",
+    customerPortal: "Customer Hub",
+    bookings: "Bookings",
+    favorites: "Favorites",
+    notifications: "Alerts",
+    support: "Support",
+    vendorPortal: "Vendor Studio",
+    adminPortal: "Admin Console",
+    profile: "My Profile",
+    settings: "Settings",
     signIn: "Sign In",
-    partnerWithUs: "List Your Business",
+    logout: "Logout",
+    partnerWithUs: "Become a Vendor",
+  },
+  modeSwitcher: {
+    myAccount: "My Account",
+    customerMode: "Customer Mode",
+    switchToVendor: "Switch to Vendor Mode",
+    switchToCustomer: "Switch to Customer Mode",
+    becomeVendor: "Become a Vendor",
+    pendingApproval: "Vendor Review Pending",
+    myProfile: "My Profile",
+    settings: "Settings",
+    logout: "Logout",
+    activeModeBadgeCustomer: "Customer Mode",
+    activeModeBadgeVendor: "Vendor Mode",
   },
   hero: {
-    badge: "Tamil Nadu's Verified Event Marketplace • INR (₹)",
-    title: "Celebrate Every Tamil Nadu Milestone with Trusted Makers.",
+    badge: "Launching in Thiruvarur, Tamil Nadu • INR (₹)",
+    title: "Celebrate Every Milestone with Trusted Tamil Nadu Makers.",
     subtitle:
-      "Discover verified Kalyana Mandapams, Virundhu caterers, candid cinematographers, and bridal artists across Chennai, Coimbatore, Madurai, Trichy, and every district.",
-    searchPlaceholder: "Search mandapam, catering, photographer, decor...",
-    allDistricts: "All Tamil Nadu Districts",
-    allCategories: "All Event Categories",
-    searchCta: "Discover Vendors",
+      "Discover verified Kalyana Mandapams, Virundhu caterers, candid cinematographers, and bridal artists starting in Thiruvarur and expanding across Tamil Nadu.",
+    searchPlaceholder: "Search vendors or services...",
+    allDistricts: "All Districts",
+    allCategories: "All Categories",
+    searchCta: "Search",
     browseGuestNote:
-      "Browse freely as a guest. Dual Gmail + Mobile OTP verification is required only when you book.",
+      "Browse freely as a guest. Verified authentication is required before booking.",
   },
   sections: {
-    categoriesTitle: "Curated Event Categories",
+    occasionsTitle: "Browse by Event Type",
+    categoriesTitle: "Curated Event Services",
     categoriesSubtitle:
-      "Everything you need for weddings, engagements, receptions, baby showers, and corporate galas.",
-    featuredTitle: "Admin-Verified Event Partners",
+      "Weddings, Birthdays, Engagements, Corporate galas, and cultural celebrations.",
+    featuredTitle: "Verified Event Partners",
     featuredSubtitle:
-      "Every listed vendor undergoes Gmail, mobile, and manual HAVENTRA verification before appearing publicly.",
-    viewAllVendors: "Browse All Vendors",
-    reelsTitle: "HAVENTRA Reels Feed",
+      "Every listed vendor completes identity verification and manual HAVENTRA admin approval.",
+    viewAllVendors: "See all vendors",
+    reelsTitle: "Event Reels",
     reelsSubtitle:
-      "Preview real mandapam setups, muhurtham entries, and culinary showcases before you shortlist.",
-    viewAllReels: "Watch All Reels",
-    trustTitle: "Built with Strict Security & Trust Architecture",
+      "Real mandapam setups, muhurtham entries, and culinary showcases in vertical motion.",
+    viewAllReels: "Open Reels Feed",
+    trustTitle: "Built with Strict Security & Trust",
     trustSubtitle:
-      "Row-Level Security, server-side validation, and transparent verification gates protect families and vendors alike.",
-    portalsTitle: "Dedicated Workspaces for Every Role",
+      "PostgreSQL Row-Level Security, server-side validation, and separate role portals.",
+    portalsTitle: "One Platform. Three Dedicated Portals.",
     portalsSubtitle:
-      "Separate experiences for Customers, Event Vendors, and HAVENTRA Admin & Staff.",
+      "Seamless Customer & Vendor mode switching plus a protected Admin Command Console.",
+    recommendedTitle: "Recommended in Thiruvarur",
+    recommendedSubtitle: "Curated local partners & launch highlights",
+    thiruvarurLaunchTitle: "Thiruvarur Launch Hub",
+    thiruvarurLaunchDesc:
+      "Zero-commission starter onboarding for verified Thiruvarur & Cauvery Delta event vendors.",
   },
   trust: {
     guestTitle: "Public Guest Discovery",
     guestDesc:
-      "Families can explore verified vendor profiles, INR packages, photos, and reels without creating an account.",
-    otpTitle: "Dual-Factor Booking Gate",
+      "Families explore vendor profiles, INR packages, photos, and reels without login.",
+    otpTitle: "Server-Verified Auth",
     otpDesc:
-      "Booking requests require verified Gmail OTP and Mobile OTP (marked pending where SMS gateway is unconfigured).",
+      "Booking requests require authenticated verification (Mobile SMS OTP transparently marked pending until gateway keys are attached).",
     vendorTitle: "Manual Vendor Approval",
     vendorDesc:
-      "New vendors verify Gmail & mobile and stay hidden until manually approved by a HAVENTRA administrator.",
+      "Vendor applications remain pending until manually reviewed and approved by HAVENTRA Admin.",
     rbacTitle: "Role-Based Access & RLS",
     rbacDesc:
-      "PostgreSQL Row Level Security and granular staff permissions isolate customer, vendor, and admin operations.",
+      "PostgreSQL Row Level Security isolates customer, vendor, and admin records.",
   },
   vendorCard: {
-    verifiedBadge: "HAVENTRA Verified",
-    startingFrom: "Starting from",
-    viewProfile: "View Profile & Packages",
+    verifiedBadge: "Verified",
+    startingFrom: "From",
+    viewProfile: "View Studio",
+    saveFavorite: "Save",
+    savedFavorite: "Saved",
     reviews: "reviews",
   },
   auth: {
-    title: "Sign In & Verify Your HAVENTRA Account",
+    title: "Sign In or Create Your HAVENTRA Account",
     subtitle:
-      "Verify both Gmail and Mobile OTP before submitting event bookings or registering as a vendor.",
-    gmailLabel: "Gmail Address (Required)",
+      "One unified HAVENTRA identity lets you book events in Customer Mode and manage your business in Vendor Mode once approved.",
+    passwordTab: "Email & Password",
+    otpTab: "Gmail OTP & Mobile",
+    emailLabel: "Email Address",
+    passwordLabel: "Password",
+    fullNameLabel: "Full Name",
+    signInBtn: "Sign In",
+    signUpBtn: "Create Customer Account",
+    gmailLabel: "Gmail Address",
     gmailPlaceholder: "yourname@gmail.com",
-    sendGmailOtp: "Send Gmail OTP / Sign-In Link",
+    sendGmailOtp: "Send Gmail OTP / Link",
     mobileLabel: "Indian Mobile Number (+91)",
-    mobilePlaceholder: "+91 98765 43210",
+    mobilePlaceholder: "+919876543210",
     sendMobileOtp: "Request Mobile OTP",
-    pendingSmsTitle: "Mobile OTP: Pending SMS Provider Integration",
+    pendingSmsTitle: "Mobile OTP: Pending SMS Gateway Integration",
     pendingSmsDesc:
-      "No SMS gateway is configured in this environment yet. HAVENTRA never simulates fake OTP verification; connect Twilio or MSG91 in environment variables to enable live SMS OTP.",
+      "SMS provider credentials (Twilio / MSG91) are not configured in this environment. HAVENTRA never fakes OTP verification.",
     bookingGateNotice:
-      "Both Gmail and Mobile verification are enforced on the server before bookings are accepted.",
+      "All bookings and role switches are validated on the server.",
+  },
+  customer: {
+    dashboardTitle: "Customer Hub",
+    dashboardSubtitle:
+      "Manage your shortlisted vendors, active event bookings, alerts, and support.",
+    bookingsTitle: "My Event Bookings",
+    bookingsSubtitle: "Track request statuses, event items, and INR payment records.",
+    favoritesTitle: "Saved Vendors & Shortlist",
+    favoritesSubtitle: "Quick access to your favorite mandapams, caterers, and studios.",
+    notificationsTitle: "Notifications",
+    supportTitle: "Customer Support",
+    settingsTitle: "Account & Language Settings",
+    noBookings: "No bookings yet. Explore Thiruvarur & Tamil Nadu vendors to request a date.",
+    noFavorites: "No saved vendors yet. Tap Save on any vendor card to shortlist.",
+  },
+  vendorPortal: {
+    title: "Vendor Studio",
+    subtitle:
+      "Manage your business verification, INR packages, calendar availability, bookings, and earnings.",
+    registerCta: "Vendor Application",
+    approvalNotice:
+      "Vendor accounts stay pending until manually approved by an authorized HAVENTRA administrator.",
+    tabs: {
+      overview: "Overview",
+      profile: "Profile & KYC",
+      services: "Services & Packages",
+      availability: "Availability",
+      bookings: "Bookings",
+      earnings: "Earnings & Plan",
+      reviews: "Reviews",
+      support: "Support",
+    },
+  },
+  adminPortal: {
+    title: "Admin Command Console",
+    subtitle:
+      "Protected governance portal for approvals, categories, commissions, monitoring, and audit logs.",
+    tabs: {
+      analytics: "Analytics",
+      approvals: "Approvals",
+      customers: "Customers",
+      vendors: "Vendors",
+      bookings: "Bookings",
+      categories: "Categories",
+      payments: "Payments",
+      commissions: "Commissions",
+      reviews: "Reviews & Tickets",
+      audit: "Audit Logs",
+      settings: "Settings",
+    },
   },
   footer: {
     tagline: "Discover. Connect. Celebrate.",
     poweredBy: "Powered by HARIDEALERS GROUP | ARTIGENCE AI HUB",
-    regionMeta: "Tamil Nadu, India • Currency: INR (₹) • Timezone: Asia/Kolkata (IST)",
-    customerLinks: "Marketplace",
+    regionMeta: "Thiruvarur Launch • Tamil Nadu, India • INR (₹) • IST (Asia/Kolkata)",
+    customerLinks: "Customer",
     partnerLinks: "Partners & Governance",
-    legalSecurity: "Security Posture",
+    legalSecurity: "Security",
   },
 };
 
 const ta: Dictionary = {
   nav: {
-    explore: "விற்பனையாளர்கள்",
-    reels: "நிகழ்வு ரீல்ஸ்",
-    bookings: "என் முன்பதிவுகள்",
-    vendorPortal: "விற்பனையாளர் தளம்",
+    home: "முகப்பு",
+    explore: "தேடுக",
+    reels: "ரீல்ஸ்",
+    customerPortal: "வாடிக்கையாளர்",
+    bookings: "முன்பதிவுகள்",
+    favorites: "பிடித்தவை",
+    notifications: "அறிவிப்புகள்",
+    support: "உதவி",
+    vendorPortal: "விற்பனையாளர்",
     adminPortal: "நிர்வாகம்",
     profile: "சுயவிவரம்",
+    settings: "அமைப்புகள்",
     signIn: "உள்நுழைக",
-    partnerWithUs: "வணிகம் இணைக்க",
+    logout: "வெளியேறு",
+    partnerWithUs: "விற்பனையாளராக இணைய",
+  },
+  modeSwitcher: {
+    myAccount: "என் கணக்கு",
+    customerMode: "வாடிக்கையாளர் முறை",
+    switchToVendor: "விற்பனையாளர் முறைக்கு மாறு",
+    switchToCustomer: "வாடிக்கையாளர் முறைக்கு மாறு",
+    becomeVendor: "விற்பனையாளராக இணையுங்கள்",
+    pendingApproval: "நிர்வாக ஒப்புதல் நிலுவையில்",
+    myProfile: "என் சுயவிவரம்",
+    settings: "அமைப்புகள்",
+    logout: "வெளியேறு",
+    activeModeBadgeCustomer: "வாடிக்கையாளர்",
+    activeModeBadgeVendor: "விற்பனையாளர்",
   },
   hero: {
-    badge: "தமிழ்நாட்டின் நம்பகமான நிகழ்வு தளம் • INR (₹)",
-    title: "உங்கள் சுப நிகழ்வுகளை நம்பகமான கலைஞர்களுடன் கொண்டாடுங்கள்.",
+    badge: "திருவாரூர், தமிழ்நாட்டில் தொடக்கம் • INR (₹)",
+    title: "நம்பகமான கலைஞர்களுடன் ஒவ்வொரு நிகழ்வையும் கொண்டாடுங்கள்.",
     subtitle:
-      "சென்னை, கோயம்புத்தூர், மதுரை, திருச்சி மற்றும் தமிழ்நாட்டின் அனைத்து மாவட்டங்களிலும் சரிபார்க்கப்பட்ட கல்யாண மண்டபங்கள், சமையல், புகைப்படம் மற்றும் அலங்கார சேவைகளைக் கண்டறியுங்கள்.",
-    searchPlaceholder: "மண்டபம், சமையல், புகைப்படம், அலங்காரம் தேடுக...",
-    allDistricts: "அனைத்து தமிழ்நாடு மாவட்டங்கள்",
-    allCategories: "அனைத்து நிகழ்வு வகைகள்",
-    searchCta: "தேடுக",
+      "திருவாரூர் மற்றும் தமிழ்நாடு முழுவதும் சரிபார்க்கப்பட்ட கல்யாண மண்டபங்கள், விருந்து சமையல், புகைப்படம் மற்றும் அலங்கார சேவைகளைக் கண்டறியுங்கள்.",
+    searchPlaceholder: "விற்பனையாளர் அல்லது சேவையைத் தேடுக...",
+    allDistricts: "அனைத்து மாவட்டங்கள்",
+    allCategories: "அனைத்து பிரிவுகள்",
+    searchCta: "தேடு",
     browseGuestNote:
-      "விருந்தினராக எளிதில் பார்க்கலாம். முன்பதிவுக்கு மட்டும் Gmail + மொபைல் OTP சரிபார்ப்பு அவசியம்.",
+      "விருந்தினராக எளிதில் பார்க்கலாம். முன்பதிவுக்கு மட்டும் உள்நுழைவு அவசியம்.",
   },
   sections: {
-    categoriesTitle: "சிறப்பு நிகழ்வு பிரிவுகள்",
+    occasionsTitle: "நிகழ்வு வகைகள்",
+    categoriesTitle: "சிறப்பு நிகழ்வு சேவைகள்",
     categoriesSubtitle:
-      "திருமணம், நிச்சயதார்த்தம், வரவேற்பு, வளைகாப்பு மற்றும் அனைத்து கொண்டாட்டங்களுக்கான சேவைகள்.",
-    featuredTitle: "நிர்வாகம் சரிபார்த்த விற்பனையாளர்கள்",
+      "திருமணம், பிறந்தநாள், நிச்சயதார்த்தம், நிறுவன நிகழ்வுகள் மற்றும் குடும்ப விழாக்கள்.",
+    featuredTitle: "சரிபார்க்கப்பட்ட விற்பனையாளர்கள்",
     featuredSubtitle:
-      "ஒவ்வொரு விற்பனையாளரும் Gmail, மொபைல் மற்றும் HAVENTRA நிர்வாக சரிபார்ப்பிற்குப் பிறகே பட்டியலிடப்படுகிறார்கள்.",
-    viewAllVendors: "அனைவரையும் காண்க",
-    reelsTitle: "HAVENTRA நிகழ்வு ரீல்ஸ்",
+      "ஒவ்வொரு விற்பனையாளரும் HAVENTRA நிர்வாக ஒப்புதலுக்குப் பிறகே பட்டியலிடப்படுகிறார்கள்.",
+    viewAllVendors: "அனைத்தையும் காண்க",
+    reelsTitle: "நிகழ்வு ரீல்ஸ்",
     reelsSubtitle:
-      "முன்பதிவு செய்வதற்கு முன் உண்மையான மண்டப அலங்காரம் மற்றும் நிகழ்வு காணொளிகளைப் பாருங்கள்.",
+      "உண்மையான மண்டப அலங்காரம் மற்றும் விருந்து காணொளிகளைப் பாருங்கள்.",
     viewAllReels: "அனைத்து ரீல்ஸ்",
-    trustTitle: "வலுவான பாதுகாப்பு மற்றும் நம்பகத்தன்மை",
+    trustTitle: "வலுவான பாதுகாப்பு & நம்பகத்தன்மை",
     trustSubtitle:
-      "Row-Level Security, சர்வர் சரிபார்ப்பு மற்றும் தெளிவான OTP பாதுகாப்பு அமைப்பு.",
-    portalsTitle: "ஒவ்வொரு பயனருக்கும் தனித்தனி தளம்",
+      "PostgreSQL RLS, சர்வர் சரிபார்ப்பு மற்றும் தனித்தனி பயனர் தளங்கள்.",
+    portalsTitle: "ஒரே தளம். மூன்று தனித்தனி பகுதிகள்.",
     portalsSubtitle:
-      "வாடிக்கையாளர்கள், விற்பனையாளர்கள் மற்றும் HAVENTRA நிர்வாகத்திற்கான முழுமையான கட்டுப்பாட்டுப் பகுதிகள்.",
+      "வாடிக்கையாளர் & விற்பனையாளர் முறை மாற்றம் மற்றும் பாதுகாப்பான நிர்வாக மையம்.",
+    recommendedTitle: "திருவாரூர் பரிந்துரைகள்",
+    recommendedSubtitle: "உள்ளூர் சிறந்த நிகழ்வு சேவையாளர்கள்",
+    thiruvarurLaunchTitle: "திருவாரூர் தொடக்க மையம்",
+    thiruvarurLaunchDesc:
+      "திருவாரூர் மற்றும் காவிரி டெல்டா விற்பனையாளர்களுக்கு ₹0 தொடக்க இணைப்பு.",
   },
   trust: {
     guestTitle: "அனைவரும் பார்க்கும் வசதி",
     guestDesc:
-      "உள்நுழையாமலேயே விற்பனையாளர் விவரங்கள், INR கட்டணங்கள், புகைப்படங்கள் மற்றும் ரீல்ஸ்களைப் பார்க்கலாம்.",
-    otpTitle: "இரட்டை OTP முன்பதிவு பாதுகாப்பு",
+      "உள்நுழையாமலேயே விற்பனையாளர் விவரங்கள், INR கட்டணங்கள் மற்றும் ரீல்ஸ்களைப் பார்க்கலாம்.",
+    otpTitle: "சர்வர் சரிபார்க்கப்பட்ட உள்நுழைவு",
     otpDesc:
-      "முன்பதிவுக்கு Gmail OTP மற்றும் மொபைல் OTP இரண்டும் அவசியம் (SMS சேவை இணைக்கப்படாதபோது நிலை தெளிவாகக் காட்டப்படும்).",
+      "முன்பதிவுக்கு அங்கீகரிக்கப்பட்ட சரிபார்ப்பு தேவை (SMS இணைக்கப்படாதபோது நிலை தெளிவாகக் காட்டப்படும்).",
     vendorTitle: "நேரடி நிர்வாக ஒப்புதல்",
     vendorDesc:
-      "புதிய விற்பனையாளர்கள் HAVENTRA நிர்வாகத்தின் ஒப்புதலுக்குப் பிறகே பொதுப் பட்டியலில் தோன்றுவார்கள்.",
-    rbacTitle: "பங்கு அடிப்படையிலான அணுகல் (RLS)",
+      "விற்பனையாளர் விண்ணப்பங்கள் நிர்வாக ஒப்புதலுக்குப் பிறகே பொதுப் பட்டியலில் தோன்றும்.",
+    rbacTitle: "பங்கு அடிப்படையிலான பாதுகாப்பு (RLS)",
     rbacDesc:
-      "PostgreSQL Row Level Security மூலம் வாடிக்கையாளர், விற்பனையாளர் மற்றும் நிர்வாகத் தரவுகள் பாதுகாக்கப்படுகின்றன.",
+      "வாடிக்கையாளர், விற்பனையாளர் மற்றும் நிர்வாகத் தரவுகள் பாதுகாப்பாகப் பிரிக்கப்பட்டுள்ளன.",
   },
   vendorCard: {
-    verifiedBadge: "HAVENTRA சரிபார்க்கப்பட்டது",
-    startingFrom: "தொடக்க கட்டணம்",
-    viewProfile: "விவரம் & கட்டணங்கள்",
+    verifiedBadge: "சரிபார்க்கப்பட்டது",
+    startingFrom: "தொடக்கம்",
+    viewProfile: "விவரம் காண்க",
+    saveFavorite: "சேமி",
+    savedFavorite: "சேமிக்கப்பட்டது",
     reviews: "மதிப்பீடுகள்",
   },
   auth: {
-    title: "HAVENTRA கணக்கில் உள்நுழைந்து சரிபார்க்கவும்",
+    title: "HAVENTRA கணக்கில் உள்நுழைக அல்லது இணையுங்கள்",
     subtitle:
-      "நிகழ்வு முன்பதிவு செய்ய அல்லது விற்பனையாளராக இணைய Gmail மற்றும் மொபைல் OTP சரிபார்ப்பு தேவை.",
-    gmailLabel: "Gmail முகவரி (அவசியம்)",
+      "ஒரே கணக்கின் மூலம் வாடிக்கையாளராக முன்பதிவு செய்யலாம்; ஒப்புதலுக்குப் பின் விற்பனையாளர் முறைக்கு மாறலாம்.",
+    passwordTab: "மின்னஞ்சல் & கடவுச்சொல்",
+    otpTab: "Gmail OTP & மொபைல்",
+    emailLabel: "மின்னஞ்சல் முகவரி",
+    passwordLabel: "கடவுச்சொல்",
+    fullNameLabel: "முழு பெயர்",
+    signInBtn: "உள்நுழைக",
+    signUpBtn: "புதிய கணக்கு தொடங்கு",
+    gmailLabel: "Gmail முகவரி",
     gmailPlaceholder: "yourname@gmail.com",
-    sendGmailOtp: "Gmail OTP / இணைப்பை அனுப்புக",
-    mobileLabel: "இந்திய மொபைல் எண் (+91)",
-    mobilePlaceholder: "+91 98765 43210",
+    sendGmailOtp: "Gmail OTP அனுப்புக",
+    mobileLabel: "மொபைல் எண் (+91)",
+    mobilePlaceholder: "+919876543210",
     sendMobileOtp: "மொபைல் OTP கோருக",
     pendingSmsTitle: "மொபைல் OTP: SMS சேவை இணைப்பு நிலுவையில் உள்ளது",
     pendingSmsDesc:
-      "தற்போது SMS சேவை அமைக்கப்படவில்லை. HAVENTRA போலி OTP சரிபார்ப்பை ஒருபோதும் செய்யாது; நேரடி SMS OTP-க்கு Twilio அல்லது MSG91 அமைக்கவும்.",
+      "SMS சேவை இன்னும் இணைக்கப்படவில்லை. HAVENTRA போலி OTP சரிபார்ப்பைச் செய்யாது.",
     bookingGateNotice:
-      "முன்பதிவு ஏற்கப்படுவதற்கு முன் சர்வரில் Gmail மற்றும் மொபைல் சரிபார்ப்பு உறுதி செய்யப்படும்.",
+      "அனைத்து முன்பதிவுகளும் சர்வரில் பாதுகாப்பாகச் சரிபார்க்கப்படும்.",
+  },
+  customer: {
+    dashboardTitle: "வாடிக்கையாளர் மையம்",
+    dashboardSubtitle:
+      "உங்கள் பிடித்த விற்பனையாளர்கள், முன்பதிவுகள், அறிவிப்புகள் மற்றும் உதவியை நிர்வகிக்கவும்.",
+    bookingsTitle: "என் நிகழ்வு முன்பதிவுகள்",
+    bookingsSubtitle: "முன்பதிவு நிலை, சேவைகள் மற்றும் INR கட்டண விவரங்கள்.",
+    favoritesTitle: "சேமித்த விற்பனையாளர்கள்",
+    favoritesSubtitle: "நீங்கள் தேர்ந்தெடுத்த மண்டபங்கள் மற்றும் கலைஞர்கள்.",
+    notificationsTitle: "அறிவிப்புகள்",
+    supportTitle: "வாடிக்கையாளர் உதவி",
+    settingsTitle: "கணக்கு & மொழி அமைப்புகள்",
+    noBookings: "முன்பதிவுகள் இல்லை. திருவாரூர் மற்றும் தமிழ்நாடு விற்பனையாளர்களைப் பாருங்கள்.",
+    noFavorites: "சேமித்த விற்பனையாளர்கள் இல்லை.",
+  },
+  vendorPortal: {
+    title: "விற்பனையாளர் தளம்",
+    subtitle:
+      "வணிக சரிபார்ப்பு, INR சேவைகள், தேதிகள், முன்பதிவுகள் மற்றும் வருமானத்தை நிர்வகிக்கவும்.",
+    registerCta: "விற்பனையாளர் விண்ணப்பம்",
+    approvalNotice:
+      "HAVENTRA நிர்வாகியின் ஒப்புதல் கிடைக்கும் வரை விற்பனையாளர் கணக்கு நிலுவையில் இருக்கும்.",
+    tabs: {
+      overview: "சுருக்கம்",
+      profile: "வணிக விவரம்",
+      services: "சேவைகள் & கட்டணம்",
+      availability: "கிடைக்கும் தேதிகள்",
+      bookings: "முன்பதிவுகள்",
+      earnings: "வருமானம் & திட்டம்",
+      reviews: "மதிப்பீடுகள்",
+      support: "உதவி",
+    },
+  },
+  adminPortal: {
+    title: "நிர்வாக கட்டுப்பாட்டு மையம்",
+    subtitle:
+      "விற்பனையாளர் ஒப்புதல், பிரிவுகள், கமிஷன், கட்டண கண்காணிப்பு மற்றும் தணிக்கை பதிவுகள்.",
+    tabs: {
+      analytics: "பகுப்பாய்வு",
+      approvals: "ஒப்புதல்கள்",
+      customers: "வாடிக்கையாளர்கள்",
+      vendors: "விற்பனையாளர்கள்",
+      bookings: "முன்பதிவுகள்",
+      categories: "பிரிவுகள்",
+      payments: "கட்டணங்கள்",
+      commissions: "கமிஷன்",
+      reviews: "புகார்கள் & மதிப்பீடு",
+      audit: "தணிக்கை பதிவு",
+      settings: "அமைப்புகள்",
+    },
   },
   footer: {
     tagline: "தேடுங்கள். இணையுங்கள். கொண்டாடுங்கள்.",
     poweredBy: "Powered by HARIDEALERS GROUP | ARTIGENCE AI HUB",
-    regionMeta: "தமிழ்நாடு, இந்தியா • நாணயம்: INR (₹) • நேரமண்டலம்: Asia/Kolkata (IST)",
-    customerLinks: "சந்தை இணைப்புகள்",
+    regionMeta: "திருவாரூர் தொடக்கம் • தமிழ்நாடு, இந்தியா • INR (₹) • IST (Asia/Kolkata)",
+    customerLinks: "வாடிக்கையாளர்",
     partnerLinks: "கூட்டாளர் & நிர்வாகம்",
-    legalSecurity: "பாதுகாப்பு நிலை",
+    legalSecurity: "பாதுகாப்பு",
   },
 };
 

@@ -4,12 +4,6 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createBookingSchema } from "@/lib/validation/booking";
 
-function generateBookingReference(): string {
-  const randomPart = Math.random().toString(36).slice(2, 8).toUpperCase();
-  const datePart = new Date().toISOString().slice(2, 10).replace(/-/g, "");
-  return `HVT-${datePart}-${randomPart}`;
-}
-
 export async function GET() {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
@@ -86,74 +80,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Database unavailable." }, { status: 503 });
     }
 
-    // Server-side verification of approved vendor & authoritative INR pricing
-    const { data: vendor, error: vendorErr } = await supabase
-      .from("vendors")
-      .select("id, approval_status, starting_price_inr")
-      .eq("id", parsed.data.vendorId)
-      .single();
-
-    if (vendorErr || !vendor || vendor.approval_status !== "approved") {
-      return NextResponse.json(
-        { error: "Selected vendor is not approved for booking." },
-        { status: 404 }
-      );
-    }
-
-    let authoritativePriceInr = vendor.starting_price_inr;
-    if (parsed.data.serviceId) {
-      const { data: service, error: serviceErr } = await supabase
-        .from("services")
-        .select("id, price_inr, is_active, vendor_id")
-        .eq("id", parsed.data.serviceId)
-        .eq("vendor_id", vendor.id)
-        .single();
-
-      if (serviceErr || !service || !service.is_active) {
-        return NextResponse.json(
-          { error: "Selected service package is unavailable." },
-          { status: 404 }
-        );
+    // Execute transactional booking creation in PostgreSQL
+    const { data: booking, error: rpcErr } = await supabase.rpc(
+      "create_verified_booking",
+      {
+        p_vendor_id: parsed.data.vendorId,
+        p_service_id: parsed.data.serviceId ?? null,
+        p_package_id: null,
+        p_event_date: parsed.data.eventDate,
+        p_event_time_slot: parsed.data.eventTimeSlot ?? null,
+        p_event_type: parsed.data.eventType,
+        p_district: parsed.data.district,
+        p_venue_address: parsed.data.venueAddress ?? null,
+        p_guest_count: parsed.data.guestCount ?? null,
+        p_customer_notes: parsed.data.customerNotes ?? null,
       }
-      authoritativePriceInr = service.price_inr;
+    );
+
+    if (rpcErr) {
+      return NextResponse.json({ error: rpcErr.message }, { status: 400 });
     }
-
-    const { data: booking, error: insertErr } = await supabase
-      .from("bookings")
-      .insert({
-        booking_reference: generateBookingReference(),
-        customer_id: ctx.userId,
-        vendor_id: vendor.id,
-        service_id: parsed.data.serviceId ?? null,
-        event_date: parsed.data.eventDate,
-        event_time_slot: parsed.data.eventTimeSlot ?? null,
-        event_type: parsed.data.eventType,
-        district: parsed.data.district,
-        venue_address: parsed.data.venueAddress ?? null,
-        guest_count: parsed.data.guestCount ?? null,
-        total_amount_inr: authoritativePriceInr,
-        customer_notes: parsed.data.customerNotes ?? null,
-        status: "pending",
-      })
-      .select("*")
-      .single();
-
-    if (insertErr) {
-      return NextResponse.json({ error: insertErr.message }, { status: 400 });
-    }
-
-    await supabase.from("activity_logs").insert({
-      actor_id: ctx.userId,
-      actor_role: ctx.profile.role,
-      action: "booking_created",
-      entity_type: "booking",
-      entity_id: booking.id,
-      metadata: {
-        booking_reference: booking.booking_reference,
-        vendor_id: vendor.id,
-        total_amount_inr: authoritativePriceInr,
-      },
-    });
 
     return NextResponse.json({ ok: true, booking }, { status: 201 });
   } catch {

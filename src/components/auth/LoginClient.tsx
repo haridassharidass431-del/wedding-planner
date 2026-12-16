@@ -1,13 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  KeyRound,
+  Lock,
   Mail,
   Phone,
   ShieldCheck,
 } from "lucide-react";
+import { TAMIL_NADU_DISTRICTS } from "@/lib/constants/districts";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export function LoginClient({
@@ -21,7 +25,22 @@ export function LoginClient({
   smsProvider: string;
   redirectTo: string;
 }) {
+  const router = useRouter();
   const { locale, t } = useLanguage();
+  const [authTab, setAuthTab] = useState<"password" | "otp">("password");
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+
+  // Email + Password state
+  const [fullName, setFullName] = useState("");
+  const [district, setDistrict] = useState("thiruvarur");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [pwStatus, setPwStatus] = useState<{
+    type: "idle" | "loading" | "success" | "error";
+    message?: string;
+  }>({ type: "idle" });
+
+  // OTP state
   const [gmail, setGmail] = useState("");
   const [mobile, setMobile] = useState("");
   const [emailStatus, setEmailStatus] = useState<{
@@ -32,6 +51,44 @@ export function LoginClient({
     type: "idle" | "loading" | "pending" | "error";
     message?: string;
   }>({ type: "idle" });
+
+  async function handlePasswordAuth(e: React.FormEvent) {
+    e.preventDefault();
+    setPwStatus({ type: "loading" });
+
+    try {
+      const res = await fetch("/api/auth/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: mode,
+          email,
+          password,
+          fullName: mode === "signup" ? fullName : undefined,
+          district: mode === "signup" ? district : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPwStatus({
+          type: "error",
+          message: data.error ?? "Authentication failed.",
+        });
+        return;
+      }
+
+      setPwStatus({ type: "success", message: data.message });
+      if (!data.requiresEmailConfirmation) {
+        router.push(redirectTo || "/customer");
+        router.refresh();
+      }
+    } catch {
+      setPwStatus({
+        type: "error",
+        message: "Network error during authentication.",
+      });
+    }
+  }
 
   async function handleSendGmailOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -51,10 +108,7 @@ export function LoginClient({
         });
         return;
       }
-      setEmailStatus({
-        type: "success",
-        message: data.message,
-      });
+      setEmailStatus({ type: "success", message: data.message });
     } catch {
       setEmailStatus({
         type: "error",
@@ -75,10 +129,7 @@ export function LoginClient({
       });
       const data = await res.json();
       if (data.status === "pending_integration") {
-        setMobileStatus({
-          type: "pending",
-          message: data.error,
-        });
+        setMobileStatus({ type: "pending", message: data.error });
         return;
       }
       if (!res.ok) {
@@ -96,179 +147,254 @@ export function LoginClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <div className="mb-8 text-center">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="rounded-3xl border border-[#E8DBC5] bg-white p-6 shadow-xs">
         <div className="inline-flex items-center gap-2 rounded-full bg-[#F5E6C4] px-3 py-1 text-xs font-semibold text-[#6E490E]">
           <ShieldCheck className="h-4 w-4 text-[#7C1D26]" />
-          <span>
-            {locale === "ta"
-              ? "பாதுகாப்பான இரட்டை OTP சரிபார்ப்பு"
-              : "Dual-Factor Verification Gate"}
-          </span>
+          <span>HAVENTRA Unified Identity</span>
         </div>
-        <h1 className="font-display mt-3 text-3xl font-bold text-[#1B1615] sm:text-4xl">
+        <h1 className="font-display mt-3 text-2xl sm:text-3xl font-bold text-[#1B1615]">
           {t.auth.title}
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm text-[#5F5551]">
-          {t.auth.subtitle}
-        </p>
-      </div>
+        <p className="mt-1.5 text-xs sm:text-sm text-[#5F5551]">{t.auth.subtitle}</p>
 
-      {!supabaseReady && (
-        <div className="mb-6 rounded-2xl border border-[#E5CFA2] bg-[#FFF8EB] p-4 text-xs text-[#6E490E]">
-          <p className="font-bold">
-            {locale === "ta"
-              ? "Supabase இணைப்பு இன்னும் அமைக்கப்படவில்லை"
-              : "Supabase Environment Pending Configuration"}
-          </p>
-          <p className="mt-1">
-            {locale === "ta"
-              ? ".env.local கோப்பில் NEXT_PUBLIC_SUPABASE_URL மற்றும் NEXT_PUBLIC_SUPABASE_ANON_KEY மதிப்புகளை சேர்க்கவும்."
-              : "Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local (see docs/SUPABASE_SETUP.md) to enable live Gmail OTP sign-in."}
-          </p>
+        {!supabaseReady && (
+          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+            <strong>Supabase Setup Required:</strong> Configure{" "}
+            <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code>{" "}
+            to enable live authentication.
+          </div>
+        )}
+
+        {/* Auth Method Switcher */}
+        <div className="mt-5 flex gap-2 border-b border-[#EFE5D5] pb-3">
+          <button
+            type="button"
+            onClick={() => setAuthTab("password")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              authTab === "password"
+                ? "bg-[#7C1D26] text-white"
+                : "bg-[#FCF9F2] text-[#3F3735] border border-[#E8DBC5]"
+            }`}
+          >
+            <Lock className="h-3.5 w-3.5" />
+            <span>{t.auth.passwordTab}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAuthTab("otp")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              authTab === "otp"
+                ? "bg-[#7C1D26] text-white"
+                : "bg-[#FCF9F2] text-[#3F3735] border border-[#E8DBC5]"
+            }`}
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            <span>{t.auth.otpTab}</span>
+          </button>
         </div>
-      )}
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Step 1: Gmail OTP */}
-        <section className="rounded-2xl border border-[#E8DBC5] bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#7C1D26]/10 text-[#7C1D26]">
-                <Mail className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-[#1B1615]">
-                  1. {t.auth.gmailLabel}
-                </h2>
-                <p className="text-[11px] text-[#5F5551]">Supabase Auth OTP</p>
-              </div>
+        {authTab === "password" ? (
+          <div className="mt-5">
+            <div className="mb-4 flex gap-3 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setMode("signin")}
+                className={
+                  mode === "signin"
+                    ? "text-[#7C1D26] underline underline-offset-4"
+                    : "text-[#5F5551]"
+                }
+              >
+                {t.auth.signInBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("signup")}
+                className={
+                  mode === "signup"
+                    ? "text-[#7C1D26] underline underline-offset-4"
+                    : "text-[#5F5551]"
+                }
+              >
+                {t.auth.signUpBtn}
+              </button>
             </div>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                supabaseReady
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "bg-amber-50 text-amber-800"
-              }`}
-            >
-              {supabaseReady ? "Ready" : "Env Required"}
-            </span>
-          </div>
 
-          <form onSubmit={handleSendGmailOtp} className="mt-5 space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#3F3735]">
-                {t.auth.gmailLabel}
-              </label>
-              <input
-                type="email"
-                required
-                value={gmail}
-                onChange={(e) => setGmail(e.target.value)}
-                placeholder={t.auth.gmailPlaceholder}
-                className="mt-1.5 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm text-[#1B1615] focus:border-[#7C1D26] focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={emailStatus.type === "loading"}
-              className="w-full rounded-xl bg-[#7C1D26] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#581219] disabled:opacity-60 transition"
-            >
-              {emailStatus.type === "loading"
-                ? locale === "ta"
-                  ? "அனுப்புகிறது..."
-                  : "Sending..."
-                : t.auth.sendGmailOtp}
-            </button>
-          </form>
-
-          {emailStatus.message && (
-            <div
-              className={`mt-4 flex items-start gap-2 rounded-xl p-3 text-xs ${
-                emailStatus.type === "success"
-                  ? "bg-emerald-50 text-emerald-800"
-                  : "bg-rose-50 text-rose-800"
-              }`}
-            >
-              {emailStatus.type === "success" ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-              ) : (
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <form onSubmit={handlePasswordAuth} className="space-y-4">
+              {mode === "signup" && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#3F3735]">
+                      {t.auth.fullNameLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#3F3735]">
+                      District
+                    </label>
+                    <select
+                      value={district}
+                      onChange={(e) => setDistrict(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm"
+                    >
+                      {TAMIL_NADU_DISTRICTS.map((d) => (
+                        <option key={d.slug} value={d.slug}>
+                          {locale === "ta" ? d.nameTa : d.nameEn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               )}
-              <span>{emailStatus.message}</span>
-            </div>
-          )}
-        </section>
 
-        {/* Step 2: Mobile OTP */}
-        <section className="rounded-2xl border border-[#E8DBC5] bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C8922A]/15 text-[#6E490E]">
-                <Phone className="h-4 w-4" />
-              </div>
               <div>
-                <h2 className="text-sm font-bold text-[#1B1615]">
-                  2. {t.auth.mobileLabel}
-                </h2>
-                <p className="text-[11px] text-[#5F5551]">
-                  {smsReady ? `Provider: ${smsProvider}` : "SMS Gateway"}
-                </p>
+                <label className="block text-xs font-semibold text-[#3F3735]">
+                  {t.auth.emailLabel}
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm"
+                />
               </div>
-            </div>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                smsReady
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "bg-amber-100 text-amber-900"
-              }`}
-            >
-              {smsReady ? "Configured" : "Pending Integration"}
-            </span>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#3F3735]">
+                  {t.auth.passwordLabel}
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={pwStatus.type === "loading"}
+                className="w-full rounded-xl bg-[#7C1D26] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#581219] disabled:opacity-60"
+              >
+                {pwStatus.type === "loading"
+                  ? "Processing..."
+                  : mode === "signin"
+                  ? t.auth.signInBtn
+                  : t.auth.signUpBtn}
+              </button>
+            </form>
+
+            {pwStatus.message && (
+              <div
+                className={`mt-4 flex items-start gap-2 rounded-xl p-3 text-xs ${
+                  pwStatus.type === "success"
+                    ? "bg-emerald-50 text-emerald-800"
+                    : "bg-rose-50 text-rose-800"
+                }`}
+              >
+                {pwStatus.type === "success" ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                )}
+                <span>{pwStatus.message}</span>
+              </div>
+            )}
           </div>
+        ) : (
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            {/* Gmail OTP */}
+            <div className="rounded-2xl border border-[#EFE5D5] bg-[#FCF9F2] p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#1B1615]">
+                  <Mail className="h-4 w-4 text-[#7C1D26]" />
+                  <span>{t.auth.gmailLabel}</span>
+                </div>
+                <span className="text-[10px] font-semibold text-[#5F5551]">
+                  {supabaseReady ? "Ready" : "Env Required"}
+                </span>
+              </div>
 
-          {!smsReady && (
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
-              <p className="font-bold">{t.auth.pendingSmsTitle}</p>
-              <p className="mt-1 leading-relaxed">{t.auth.pendingSmsDesc}</p>
-            </div>
-          )}
+              <form onSubmit={handleSendGmailOtp} className="space-y-3">
+                <input
+                  type="email"
+                  required
+                  value={gmail}
+                  onChange={(e) => setGmail(e.target.value)}
+                  placeholder={t.auth.gmailPlaceholder}
+                  className="w-full rounded-xl border border-[#DFCDAE] bg-white px-3 py-2 text-xs sm:text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={emailStatus.type === "loading"}
+                  className="w-full rounded-xl bg-[#7C1D26] px-3 py-2 text-xs font-semibold text-white hover:bg-[#581219]"
+                >
+                  {t.auth.sendGmailOtp}
+                </button>
+              </form>
 
-          <form onSubmit={handleRequestMobileOtp} className="mt-4 space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#3F3735]">
-                {t.auth.mobileLabel}
-              </label>
-              <input
-                type="tel"
-                required
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                placeholder={t.auth.mobilePlaceholder}
-                className="mt-1.5 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm text-[#1B1615] focus:border-[#7C1D26] focus:outline-none"
-              />
+              {emailStatus.message && (
+                <p className="mt-3 text-xs text-[#3F3735]">{emailStatus.message}</p>
+              )}
             </div>
-            <button
-              type="submit"
-              disabled={mobileStatus.type === "loading"}
-              className="w-full rounded-xl border border-[#7C1D26] bg-white px-4 py-2.5 text-sm font-semibold text-[#7C1D26] hover:bg-[#7C1D26]/5 disabled:opacity-60 transition"
-            >
-              {t.auth.sendMobileOtp}
-            </button>
-          </form>
 
-          {mobileStatus.message && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{mobileStatus.message}</span>
+            {/* Mobile OTP */}
+            <div className="rounded-2xl border border-[#EFE5D5] bg-[#FCF9F2] p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#1B1615]">
+                  <Phone className="h-4 w-4 text-[#C8922A]" />
+                  <span>{t.auth.mobileLabel}</span>
+                </div>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                  {smsReady ? smsProvider : "Pending Integration"}
+                </span>
+              </div>
+
+              {!smsReady && (
+                <p className="mb-3 text-[11px] leading-relaxed text-amber-900">
+                  {t.auth.pendingSmsDesc}
+                </p>
+              )}
+
+              <form onSubmit={handleRequestMobileOtp} className="space-y-3">
+                <input
+                  type="tel"
+                  required
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  placeholder={t.auth.mobilePlaceholder}
+                  className="w-full rounded-xl border border-[#DFCDAE] bg-white px-3 py-2 text-xs sm:text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={mobileStatus.type === "loading"}
+                  className="w-full rounded-xl border border-[#7C1D26] bg-white px-3 py-2 text-xs font-semibold text-[#7C1D26]"
+                >
+                  {t.auth.sendMobileOtp}
+                </button>
+              </form>
+
+              {mobileStatus.message && (
+                <p className="mt-3 text-xs text-amber-900">{mobileStatus.message}</p>
+              )}
             </div>
-          )}
-        </section>
+          </div>
+        )}
       </div>
 
-      <p className="mt-6 text-center text-xs text-[#5F5551]">
-        {t.auth.bookingGateNotice}
-      </p>
+      <p className="text-center text-xs text-[#5F5551]">{t.auth.bookingGateNotice}</p>
     </div>
   );
 }

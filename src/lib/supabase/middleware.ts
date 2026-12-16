@@ -3,7 +3,15 @@ import { createServerClient } from "@supabase/ssr";
 import { getPublicEnv, isSupabaseConfigured } from "@/lib/env";
 import type { Database } from "@/types/database";
 
-const PROTECTED_CUSTOMER_PREFIXES = ["/bookings", "/profile"];
+const PROTECTED_CUSTOMER_PREFIXES = [
+  "/bookings",
+  "/profile",
+  "/customer/bookings",
+  "/customer/favorites",
+  "/customer/notifications",
+  "/customer/support",
+  "/customer/settings",
+];
 const PROTECTED_VENDOR_PREFIXES = ["/vendor"];
 const PROTECTED_ADMIN_PREFIXES = ["/admin"];
 
@@ -25,8 +33,6 @@ export async function updateSessionAndGuardRoutes(request: NextRequest) {
     matchesPrefix(pathname, PROTECTED_ADMIN_PREFIXES);
 
   if (!isSupabaseConfigured()) {
-    // Allow Phase 1 UI preview when Supabase env vars are not yet configured,
-    // while API mutation routes still enforce fail-closed server validation.
     return response;
   }
 
@@ -78,6 +84,22 @@ export async function updateSessionAndGuardRoutes(request: NextRequest) {
       homeUrl.pathname = "/";
       homeUrl.searchParams.set("error", "forbidden");
       return NextResponse.redirect(homeUrl);
+    }
+  }
+
+  if (user && pathname === "/vendor") {
+    // Allow access to /vendor only if user owns a vendor record (pending or approved);
+    // otherwise guide to /vendor/register.
+    const { data: vendor } = await supabase
+      .from("vendors")
+      .select("id")
+      .eq("owner_id", user.id)
+      .single();
+
+    if (!vendor) {
+      const regUrl = request.nextUrl.clone();
+      regUrl.pathname = "/vendor/register";
+      return NextResponse.redirect(regUrl);
     }
   }
 
