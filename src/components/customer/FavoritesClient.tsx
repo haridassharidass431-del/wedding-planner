@@ -28,24 +28,24 @@ export function FavoritesClient({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B1615]">
+      <div className="rounded-3xl bg-gradient-to-r from-[#8B1428] via-[#6E0F1F] to-[#4A0B17] p-5 text-white shadow-md sm:p-6">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold">
           {t.customer.favoritesTitle}
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-[#5F5551]">
+        <p className="mt-1 text-xs sm:text-sm text-slate-200">
           {t.customer.favoritesSubtitle}
         </p>
       </div>
 
       {vendors.length === 0 ? (
-        <div className="rounded-2xl border border-[#E8DBC5] bg-white p-8 text-center">
-          <Heart className="mx-auto h-10 w-10 text-[#C8922A]" />
-          <p className="mt-3 text-sm font-bold text-[#1B1615]">
+        <div className="rounded-2xl border border-[#C9A24A]/35 bg-white p-8 text-center shadow-xs">
+          <Heart className="mx-auto h-10 w-10 text-[#8B1428]" />
+          <p className="mt-3 text-sm font-bold text-[#29221E]">
             {t.customer.noFavorites}
           </p>
           <Link
             href="/explore"
-            className="mt-4 inline-flex rounded-xl bg-[#7C1D26] px-4 py-2 text-xs font-semibold text-white"
+            className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-[#8B1428] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#6E0F1F] transition"
           >
             {t.nav.explore}
           </Link>
@@ -55,9 +55,9 @@ export function FavoritesClient({
           {vendors.map((vendor) => (
             <div
               key={vendor.id}
-              className="flex items-center gap-3 rounded-2xl border border-[#E8DBC5] bg-white p-3.5"
+              className="flex items-center gap-3 rounded-2xl border border-[#C9A24A]/35 bg-white p-3.5 shadow-xs"
             >
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#EFE5D5]">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100">
                 {vendor.cover_image_url && (
                   <Image
                     src={vendor.cover_image_url}
@@ -71,24 +71,24 @@ export function FavoritesClient({
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/vendors/${vendor.slug}`}
-                  className="block truncate text-sm font-bold text-[#1B1615] hover:text-[#7C1D26]"
+                  className="block truncate text-sm font-bold text-[#29221E] hover:text-[#8B1428]"
                 >
                   {locale === "ta" && vendor.business_name_ta
                     ? vendor.business_name_ta
                     : vendor.business_name_en}
                 </Link>
-                <p className="flex items-center gap-1 text-xs text-[#5F5551]">
-                  <MapPin className="h-3 w-3 text-[#7C1D26]" />
+                <p className="flex items-center gap-1 text-xs text-[#5E524C]">
+                  <MapPin className="h-3 w-3 text-[#8B1428]" />
                   <span>{vendor.district}</span>
                 </p>
-                <p className="mt-1 text-xs font-bold text-[#7C1D26]">
+                <p className="mt-1 text-xs font-bold text-[#8B1428]">
                   {formatINR(vendor.starting_price_inr)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => removeFavorite(vendor.id)}
-                className="rounded-lg p-2 text-[#8A7D77] hover:bg-rose-50 hover:text-rose-700"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-700"
                 aria-label="Remove favorite"
               >
                 <Trash2 className="h-4 w-4" />

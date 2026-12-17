@@ -3,6 +3,7 @@ import { z } from "zod";
 export const createBookingSchema = z.object({
   vendorId: z.string().uuid("Invalid vendor identifier."),
   serviceId: z.string().uuid("Invalid service identifier.").nullable().optional(),
+  packageId: z.string().uuid("Invalid package identifier.").nullable().optional(),
   eventDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Event date must be YYYY-MM-DD.")
@@ -20,7 +21,7 @@ export const createBookingSchema = z.object({
 });
 
 export const updateBookingStatusSchema = z.object({
-  status: z.enum(["accepted", "rejected", "cancelled", "completed"]),
+  status: z.enum(["pending", "accepted", "rejected", "cancelled", "completed"]),
   vendorNotes: z.string().trim().max(1000).optional(),
   cancellationReason: z.string().trim().max(500).optional(),
 });

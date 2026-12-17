@@ -8,9 +8,15 @@ export interface Dictionary {
     customerPortal: string;
     bookings: string;
     favorites: string;
+    saved: string;
+    reviews: string;
     notifications: string;
     support: string;
+    help: string;
     vendorPortal: string;
+    vendorDashboard: string;
+    vendorEnquiries: string;
+    vendorServices: string;
     adminPortal: string;
     profile: string;
     settings: string;
@@ -47,6 +53,10 @@ export interface Dictionary {
     categoriesSubtitle: string;
     featuredTitle: string;
     featuredSubtitle: string;
+    popularMahalsTitle: string;
+    popularMahalsSubtitle: string;
+    recommendedServicesTitle: string;
+    recommendedServicesSubtitle: string;
     viewAllVendors: string;
     reelsTitle: string;
     reelsSubtitle: string;
@@ -156,17 +166,23 @@ export interface Dictionary {
 
 const en: Dictionary = {
   nav: {
-    home: "Feed",
+    home: "Home",
     explore: "Explore",
     reels: "Reels",
     customerPortal: "Customer Hub",
     bookings: "Bookings",
     favorites: "Favorites",
+    saved: "Saved",
+    reviews: "Reviews",
     notifications: "Alerts",
     support: "Support",
+    help: "Help",
     vendorPortal: "Vendor Studio",
+    vendorDashboard: "Dashboard",
+    vendorEnquiries: "Enquiries",
+    vendorServices: "Services",
     adminPortal: "Admin Console",
-    profile: "My Profile",
+    profile: "Profile",
     settings: "Settings",
     signIn: "Sign In",
     logout: "Logout",
@@ -201,11 +217,17 @@ const en: Dictionary = {
     occasionsTitle: "Browse by Event Type",
     categoriesTitle: "Curated Event Services",
     categoriesSubtitle:
-      "Weddings, Birthdays, Engagements, Corporate galas, and cultural celebrations.",
-    featuredTitle: "Verified Event Partners",
+      "Wedding, Reception, Engagement, Birthday, Baby Shower, Corporate Events & Other Functions.",
+    featuredTitle: "Featured Verified Vendors",
     featuredSubtitle:
       "Every listed vendor completes identity verification and manual HAVENTRA admin approval.",
-    viewAllVendors: "See all vendors",
+    popularMahalsTitle: "Popular Marriage Halls (Mahals)",
+    popularMahalsSubtitle:
+      "Verified marriage halls with capacity, facilities, genuine photos, and Google Maps directions.",
+    recommendedServicesTitle: "Recommended Event Services",
+    recommendedServicesSubtitle:
+      "Transparent INR packages published by approved Tamil Nadu event professionals.",
+    viewAllVendors: "See all",
     reelsTitle: "Event Reels",
     reelsSubtitle:
       "Real mandapam setups, muhurtham entries, and culinary showcases in vertical motion.",
@@ -216,11 +238,11 @@ const en: Dictionary = {
     portalsTitle: "One Platform. Three Dedicated Portals.",
     portalsSubtitle:
       "Seamless Customer & Vendor mode switching plus a protected Admin Command Console.",
-    recommendedTitle: "Recommended in Thiruvarur",
-    recommendedSubtitle: "Curated local partners & launch highlights",
-    thiruvarurLaunchTitle: "Thiruvarur Launch Hub",
+    recommendedTitle: "Recommended Vendors",
+    recommendedSubtitle: "Verified local partners across Tamil Nadu",
+    thiruvarurLaunchTitle: "Tamil Nadu Launch • Thiruvarur Hub",
     thiruvarurLaunchDesc:
-      "Zero-commission starter onboarding for verified Thiruvarur & Cauvery Delta event vendors.",
+      "Discover verified marriage halls and event specialists across Thiruvarur and every Tamil Nadu district.",
   },
   trust: {
     guestTitle: "Public Guest Discovery",
@@ -335,9 +357,15 @@ const ta: Dictionary = {
     customerPortal: "வாடிக்கையாளர்",
     bookings: "முன்பதிவுகள்",
     favorites: "பிடித்தவை",
+    saved: "சேமித்தவை",
+    reviews: "மதிப்பாய்வுகள்",
     notifications: "அறிவிப்புகள்",
     support: "உதவி",
+    help: "உதவி",
     vendorPortal: "விற்பனையாளர்",
+    vendorDashboard: "முகப்பு",
+    vendorEnquiries: "விசாரணைகள்",
+    vendorServices: "சேவைகள்",
     adminPortal: "நிர்வாகம்",
     profile: "சுயவிவரம்",
     settings: "அமைப்புகள்",
@@ -374,11 +402,17 @@ const ta: Dictionary = {
     occasionsTitle: "நிகழ்வு வகைகள்",
     categoriesTitle: "சிறப்பு நிகழ்வு சேவைகள்",
     categoriesSubtitle:
-      "திருமணம், பிறந்தநாள், நிச்சயதார்த்தம், நிறுவன நிகழ்வுகள் மற்றும் குடும்ப விழாக்கள்.",
-    featuredTitle: "சரிபார்க்கப்பட்ட விற்பனையாளர்கள்",
+      "திருமணம், வரவேற்பு, நிச்சயதார்த்தம், பிறந்தநாள், வளைகாப்பு, நிறுவன நிகழ்வுகள் மற்றும் பிற விழாக்கள்.",
+    featuredTitle: "சிறப்பு விற்பனையாளர்கள்",
     featuredSubtitle:
       "ஒவ்வொரு விற்பனையாளரும் HAVENTRA நிர்வாக ஒப்புதலுக்குப் பிறகே பட்டியலிடப்படுகிறார்கள்.",
-    viewAllVendors: "அனைத்தையும் காண்க",
+    popularMahalsTitle: "பிரபல திருமண மண்டபங்கள் (மஹால்கள்)",
+    popularMahalsSubtitle:
+      "கொள்ளளவு, வசதிகள், உண்மையான புகைப்படங்கள் மற்றும் Google Maps வழிகாட்டியுடன் சரிபார்க்கப்பட்ட மஹால்கள்.",
+    recommendedServicesTitle: "பரிந்துரைக்கப்படும் நிகழ்வு சேவைகள்",
+    recommendedServicesSubtitle:
+      "அங்கீகரிக்கப்பட்ட விற்பனையாளர்களின் தெளிவான INR கட்டண சேவைகள்.",
+    viewAllVendors: "அனைத்தும்",
     reelsTitle: "நிகழ்வு ரீல்ஸ்",
     reelsSubtitle:
       "உண்மையான மண்டப அலங்காரம் மற்றும் விருந்து காணொளிகளைப் பாருங்கள்.",
@@ -389,11 +423,11 @@ const ta: Dictionary = {
     portalsTitle: "ஒரே தளம். மூன்று தனித்தனி பகுதிகள்.",
     portalsSubtitle:
       "வாடிக்கையாளர் & விற்பனையாளர் முறை மாற்றம் மற்றும் பாதுகாப்பான நிர்வாக மையம்.",
-    recommendedTitle: "திருவாரூர் பரிந்துரைகள்",
-    recommendedSubtitle: "உள்ளூர் சிறந்த நிகழ்வு சேவையாளர்கள்",
-    thiruvarurLaunchTitle: "திருவாரூர் தொடக்க மையம்",
+    recommendedTitle: "பரிந்துரைக்கப்பட்ட விற்பனையாளர்கள்",
+    recommendedSubtitle: "தமிழ்நாடு முழுவதும் உள்ள சரிபார்க்கப்பட்ட சேவையாளர்கள்",
+    thiruvarurLaunchTitle: "தமிழ்நாடு தொடக்கம் • திருவாரூர்",
     thiruvarurLaunchDesc:
-      "திருவாரூர் மற்றும் காவிரி டெல்டா விற்பனையாளர்களுக்கு ₹0 தொடக்க இணைப்பு.",
+      "திருவாரூர் மற்றும் தமிழ்நாட்டின் அனைத்து மாவட்டங்களிலும் சரிபார்க்கப்பட்ட மஹால் மற்றும் நிகழ்வு சேவைகள்.",
   },
   trust: {
     guestTitle: "அனைவரும் பார்க்கும் வசதி",

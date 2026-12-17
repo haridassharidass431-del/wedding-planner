@@ -43,4 +43,4 @@ npm run lint
 npm run build
 ```
 
-See [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) for database migrations (`0001`–`0006`) and Vercel deployment steps.
+See [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) for database migrations (`0001`–`0008`) and Vercel deployment steps.

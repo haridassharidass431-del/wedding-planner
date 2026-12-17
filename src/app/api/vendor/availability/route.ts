@@ -83,6 +83,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Vendor profile not found." }, { status: 404 });
     }
 
+    // Prevent overwriting or opening a date that already has an active accepted booking
+    const { data: conflictingBookings } = await supabase
+      .from("bookings")
+      .select("id, booking_reference")
+      .eq("vendor_id", vendor.id)
+      .eq("event_date", parsed.data.availableDate)
+      .eq("status", "accepted")
+      .limit(1);
+
+    if (conflictingBookings && conflictingBookings.length > 0) {
+      return NextResponse.json(
+        {
+          error: `Date ${parsed.data.availableDate} already has a confirmed booking (${conflictingBookings[0].booking_reference}). Cancel or complete that booking before changing date status.`,
+        },
+        { status: 409 }
+      );
+    }
+
     const { data, error } = await supabase
       .from("vendor_availability")
       .upsert(

@@ -55,6 +55,65 @@ export const vendorServiceSchema = z.object({
   capacityMax: z.number().int().min(0).max(50000).nullable().optional(),
 });
 
+export const vendorServiceUpdateSchema = z.object({
+  serviceId: z.string().uuid("Invalid service ID."),
+  priceInr: z.number().int().min(0).max(50000000).optional(),
+  titleEn: z.string().trim().min(3).max(140).optional(),
+  titleTa: z.string().trim().max(140).nullable().optional(),
+  descriptionEn: z.string().trim().max(1000).nullable().optional(),
+  descriptionTa: z.string().trim().max(1000).nullable().optional(),
+  priceUnit: z
+    .enum(["per_event", "per_day", "per_plate", "per_hour"])
+    .optional(),
+  isActive: z.boolean().optional(),
+});
+
+export const vendorPackageSchema = z.object({
+  serviceId: z.string().uuid("Invalid service ID.").nullable().optional(),
+  packageNameEn: z.string().trim().min(3).max(140),
+  packageNameTa: z.string().trim().max(140).optional(),
+  priceInr: z.number().int().min(0).max(50000000),
+  inclusions: z.array(z.string().trim().min(1).max(160)).max(20).default([]),
+  isActive: z.boolean().default(true),
+});
+
+export const vendorPackageUpdateSchema = z.object({
+  packageId: z.string().uuid("Invalid package ID."),
+  packageNameEn: z.string().trim().min(3).max(140).optional(),
+  packageNameTa: z.string().trim().max(140).nullable().optional(),
+  priceInr: z.number().int().min(0).max(50000000).optional(),
+  inclusions: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
+  isActive: z.boolean().optional(),
+});
+
+export const vendorMediaRegisterSchema = z.object({
+  mediaKind: z.enum(["photo", "reel"]),
+  storagePath: z.string().trim().min(5).max(300),
+  publicUrl: z.string().url().optional(),
+  captionEn: z.string().trim().max(240).optional(),
+  captionTa: z.string().trim().max(240).optional(),
+  isCover: z.boolean().optional(),
+});
+
+export const vendorMediaUpdateSchema = z.object({
+  mediaId: z.string().uuid("Invalid media ID."),
+  captionEn: z.string().trim().max(240).nullable().optional(),
+  captionTa: z.string().trim().max(240).nullable().optional(),
+  isCover: z.boolean().optional(),
+});
+
+export const vendorVerificationRegisterSchema = z.object({
+  documentType: z.enum([
+    "gst_certificate",
+    "pan_card",
+    "aadhaar_masked",
+    "trade_license",
+    "venue_proof",
+  ]),
+  storagePath: z.string().trim().min(5).max(300),
+  documentNumberMasked: z.string().trim().max(40).optional(),
+});
+
 export const vendorAvailabilitySchema = z.object({
   availableDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD."),
   status: z.enum(["available", "blocked"]),
@@ -71,4 +130,29 @@ export const adminCategorySchema = z.object({
   slug: z.string().trim().min(2).max(80).regex(/^[a-z0-9-]+$/),
   nameEn: z.string().trim().min(2).max(100),
   nameTa: z.string().trim().min(2).max(100),
+});
+
+export const adminStaffPermissionSchema = z.object({
+  staffUserId: z.string().uuid("Invalid staff user ID."),
+  canApproveVendors: z.boolean(),
+  canManageCustomers: z.boolean(),
+  canManageBookings: z.boolean(),
+  canViewActivityLogs: z.boolean(),
+  canManageStaff: z.boolean(),
+});
+
+export const adminTicketReplySchema = z.object({
+  ticketId: z.string().uuid("Invalid ticket ID."),
+  status: z.enum(["in_progress", "resolved", "closed"]),
+  adminResponse: z.string().trim().min(2).max(1500),
+});
+
+export const adminAccountStatusSchema = z.object({
+  userId: z.string().uuid("Invalid user ID."),
+  isActive: z.boolean(),
+});
+
+export const adminMediaModerationSchema = z.object({
+  decision: z.enum(["approved", "rejected"]),
+  rejectionReason: z.string().trim().max(300).optional(),
 });

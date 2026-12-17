@@ -8,11 +8,12 @@ export interface EventTypeOption {
 
 export const EVENT_OCCASIONS: EventTypeOption[] = [
   { slug: "wedding", nameEn: "Wedding", nameTa: "திருமணம்", badgeEn: "Muhurtham", badgeTa: "முகூர்த்தம்" },
-  { slug: "engagement", nameEn: "Engagement", nameTa: "நிச்சயதார்த்தம்", badgeEn: "Nichayathartham", badgeTa: "சடங்கு" },
-  { slug: "birthday", nameEn: "Birthday", nameTa: "பிறந்தநாள்", badgeEn: "Celebration", badgeTa: "கொண்டாட்டம்" },
-  { slug: "corporate", nameEn: "Corporate", nameTa: "நிறுவன நிகழ்வு", badgeEn: "Business", badgeTa: "வணிகம்" },
+  { slug: "reception", nameEn: "Reception", nameTa: "வரவேற்பு", badgeEn: "Evening Gala", badgeTa: "வரவேற்பு" },
+  { slug: "engagement", nameEn: "Engagement", nameTa: "நிச்சயதார்த்தம்", badgeEn: "Nichayathartham", badgeTa: "நிச்சயம்" },
+  { slug: "birthday", nameEn: "Birthday", nameTa: "பிறந்தநாள்", badgeEn: "Celebration", badgeTa: "பிறந்தநாள்" },
   { slug: "baby-shower", nameEn: "Baby Shower", nameTa: "வளைகாப்பு", badgeEn: "Valaikappu", badgeTa: "வளைகாப்பு" },
-  { slug: "housewarming", nameEn: "Housewarming", nameTa: "கிரகப்பிரவேசம்", badgeEn: "Grihapravesam", badgeTa: "புதுமனை" },
+  { slug: "corporate", nameEn: "Corporate Events", nameTa: "நிறுவன நிகழ்வுகள்", badgeEn: "Business", badgeTa: "வணிகம்" },
+  { slug: "other", nameEn: "Other Functions", nameTa: "பிற சுப நிகழ்வுகள்", badgeEn: "Celebrations", badgeTa: "விழாக்கள்" },
 ];
 
 export interface EventCategory {
@@ -35,23 +36,23 @@ export interface EventCategory {
 export const EVENT_CATEGORIES: EventCategory[] = [
   {
     slug: "kalyana-mandapam",
-    nameEn: "Kalyana Mandapam & Halls",
-    nameTa: "கல்யாண மண்டபங்கள்",
+    nameEn: "Marriage Halls & Mahals",
+    nameTa: "திருமண மண்டபங்கள் & மஹால்கள்",
     summaryEn: "AC marriage halls, heritage venues & banquet spaces",
     summaryTa: "குளிரூட்டப்பட்ட மண்டபங்கள் & பாரம்பரிய அரங்குகள்",
     iconKey: "building",
   },
   {
     slug: "catering-virundhu",
-    nameEn: "Catering & Kalyana Virundhu",
-    nameTa: "சமையல் & கல்யாண விருந்து",
+    nameEn: "Catering & Virundhu",
+    nameTa: "சமையல் & விருந்து",
     summaryEn: "Authentic Tamil banana-leaf feasts & multi-cuisine",
     summaryTa: "பாரம்பரிய வாழை இலை விருந்து & நவீன உணவு வகைகள்",
     iconKey: "utensils",
   },
   {
     slug: "photography-cinema",
-    nameEn: "Photography & Event Cinema",
+    nameEn: "Photography & Cinema",
     nameTa: "புகைப்படம் & வீடியோ",
     summaryEn: "Candid storytelling, drone reels & traditional albums",
     summaryTa: "கேன்டிட் புகைப்படம், டிரோன் ரீல்ஸ் & வீடியோ",
@@ -67,7 +68,7 @@ export const EVENT_CATEGORIES: EventCategory[] = [
   },
   {
     slug: "floral-stage-decor",
-    nameEn: "Floral & Mandapam Decor",
+    nameEn: "Floral & Stage Decor",
     nameTa: "பூ அலங்காரம் & மேடை",
     summaryEn: "Jasmine garlands, themed mandapams & entrance arches",
     summaryTa: "மல்லிகை பூ அலங்காரம் & மணமேடை வடிவமைப்பு",

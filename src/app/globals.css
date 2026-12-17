@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-haventra-maroon: #7c1d26;
-  --color-haventra-maroon-dark: #581219;
-  --color-haventra-gold: #c8922a;
-  --color-haventra-gold-soft: #f5e6c4;
-  --color-haventra-ivory: #fcf9f2;
-  --color-haventra-sand: #f4ece0;
-  --color-haventra-ink: #1b1615;
-  --color-haventra-muted: #5f5551;
+  --color-haventra-red: #8b1428;
+  --color-haventra-red-dark: #6e0f1f;
+  --color-haventra-gold: #c9a24a;
+  --color-haventra-gold-bright: #e3c16d;
+  --color-haventra-gold-soft: #fff8ec;
+  --color-haventra-ivory: #fff8ec;
+  --color-haventra-bg: #f8f5ef;
+  --color-haventra-sand: #eadfce;
+  --color-haventra-ink: #29221e;
+  --color-haventra-muted: #5e524c;
 }
 
 html {
@@ -16,8 +18,8 @@ html {
 }
 
 body {
-  background-color: #fcf9f2;
-  color: #1b1615;
+  background-color: #f8f5ef;
+  color: #29221e;
   font-family: "Plus Jakarta Sans", "Noto Sans Tamil", "Nirmala UI", "Latha",
     system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -34,4 +36,17 @@ body {
 .font-display {
   font-family: "Cormorant Garamond", "Noto Sans Tamil", "Nirmala UI", Georgia,
     serif;
+}
+
+.tn-gold-border {
+  border-color: rgba(201, 162, 74, 0.45);
+}
+
+.tn-cultural-band {
+  background-image: linear-gradient(
+    90deg,
+    rgba(201, 162, 74, 0.25) 0%,
+    rgba(201, 162, 74, 0.65) 50%,
+    rgba(201, 162, 74, 0.25) 100%
+  );
 }

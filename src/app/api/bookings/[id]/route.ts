@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerAuthContext, hasStaffPermission } from "@/lib/auth/guards";
 import { isSupabaseConfigured } from "@/lib/env";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { updateBookingStatusSchema } from "@/lib/validation/booking";
 
@@ -52,7 +53,7 @@ export async function PATCH(
 
     const { data: vendor } = await supabase
       .from("vendors")
-      .select("owner_id")
+      .select("owner_id, business_name_en")
       .eq("id", existing.vendor_id)
       .single();
 
@@ -70,6 +71,41 @@ export async function PATCH(
       }
     } else if (!isVendorOwner && !isAdminManager) {
       return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+    }
+
+    // Prevent double-booking conflicts when accepting a booking
+    if (requestedStatus === "accepted" && existing.status !== "accepted") {
+      const [{ data: blockedSlot }, { data: conflictingBooking }] =
+        await Promise.all([
+          supabase
+            .from("vendor_availability")
+            .select("id, status")
+            .eq("vendor_id", existing.vendor_id)
+            .eq("available_date", existing.event_date)
+            .in("status", ["booked", "blocked"])
+            .limit(1),
+          supabase
+            .from("bookings")
+            .select("id, booking_reference")
+            .eq("vendor_id", existing.vendor_id)
+            .eq("event_date", existing.event_date)
+            .eq("status", "accepted")
+            .neq("id", id)
+            .limit(1),
+        ]);
+
+      if (
+        (blockedSlot && blockedSlot.length > 0) ||
+        (conflictingBooking && conflictingBooking.length > 0)
+      ) {
+        return NextResponse.json(
+          {
+            code: "BOOKING_DATE_CONFLICT",
+            error: `Cannot accept booking: ${existing.event_date} is already booked or blocked on your availability calendar.`,
+          },
+          { status: 409 }
+        );
+      }
     }
 
     const { data: updated, error: updateErr } = await supabase
@@ -91,7 +127,7 @@ export async function PATCH(
       return NextResponse.json({ error: updateErr.message }, { status: 400 });
     }
 
-    // Lock availability date when vendor accepts; release if cancelled/rejected
+    // Lock availability when accepted; release back to available when cancelled/rejected
     if (requestedStatus === "accepted") {
       await supabase.from("vendor_availability").upsert(
         {
@@ -99,6 +135,19 @@ export async function PATCH(
           available_date: existing.event_date,
           status: "booked",
           note: `Booked (${existing.booking_reference})`,
+        },
+        { onConflict: "vendor_id,available_date" }
+      );
+    } else if (
+      (requestedStatus === "cancelled" || requestedStatus === "rejected") &&
+      existing.status === "accepted"
+    ) {
+      await supabase.from("vendor_availability").upsert(
+        {
+          vendor_id: existing.vendor_id,
+          available_date: existing.event_date,
+          status: "available",
+          note: `Released (${existing.booking_reference} ${requestedStatus})`,
         },
         { onConflict: "vendor_id,available_date" }
       );
@@ -123,6 +172,29 @@ export async function PATCH(
       entity_id: id,
       metadata: { previous_status: existing.status, new_status: requestedStatus },
     });
+
+    const adminSupabase = createSupabaseAdminClient();
+    if (adminSupabase) {
+      const targetUserId = isVendorOwner
+        ? existing.customer_id
+        : vendor?.owner_id ?? null;
+      if (targetUserId && targetUserId !== ctx.userId) {
+        await adminSupabase.from("notifications").insert({
+          user_id: targetUserId,
+          title_en: `Booking ${existing.booking_reference}: ${requestedStatus.toUpperCase()}`,
+          title_ta: `முன்பதிவு ${existing.booking_reference}: ${requestedStatus.toUpperCase()}`,
+          body_en:
+            parsed.data.vendorNotes ||
+            `Status updated to ${requestedStatus} for ${existing.event_date}.`,
+          body_ta:
+            parsed.data.vendorNotes ||
+            `${existing.event_date} நிகழ்வின் நிலை ${requestedStatus} என மாற்றப்பட்டது.`,
+          link_url: isVendorOwner
+            ? "/customer/bookings"
+            : "/vendor?tab=bookings",
+        });
+      }
+    }
 
     return NextResponse.json({ ok: true, booking: updated });
   } catch {

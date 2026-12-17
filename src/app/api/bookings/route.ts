@@ -86,7 +86,7 @@ export async function POST(request: Request) {
       {
         p_vendor_id: parsed.data.vendorId,
         p_service_id: parsed.data.serviceId ?? null,
-        p_package_id: null,
+        p_package_id: parsed.data.packageId ?? null,
         p_event_date: parsed.data.eventDate,
         p_event_time_slot: parsed.data.eventTimeSlot ?? null,
         p_event_type: parsed.data.eventType,

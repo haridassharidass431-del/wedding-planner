@@ -18,8 +18,8 @@ cp .env.example .env.local
 
 Configure `PAYMENT_WEBHOOK_SECRET` for server-side HMAC webhook verification and keep `SMS_PROVIDER=none` until a live Twilio/MSG91 account is attached.
 
-## 3. Run Database Migrations (0001 → 0006)
-Run all six migrations in exact order inside `supabase/migrations/`:
+## 3. Run Database Migrations (0001 → 0008)
+Run all eight migrations in exact order inside `supabase/migrations/`:
 
 1. `202612160001_initial_schema.sql` — Core tables, enums, indexes (`INR`, `Asia/Kolkata`).
 2. `202612160002_rls_policies.sql` — Initial RLS policies & permission helpers.
@@ -27,6 +27,8 @@ Run all six migrations in exact order inside `supabase/migrations/`:
 4. `202612160004_functions_and_views.sql` — `handle_new_user()`, escalation guards, and `vendor_leaderboard`.
 5. `202612160005_marketplace_normalization.sql` — Normalized `customer_profiles`, `vendor_verifications`, `event_categories`, `service_categories`, `service_packages`, `vendor_availability`, `booking_items`, `booking_status_history`, `payments`, `transactions`, `refunds`, `commissions`, `favorites`, `notifications`, `subscriptions`, `support_tickets`, `platform_settings`, `active_mode`, and atomic `create_verified_booking()` RPC.
 6. `202612160006_security_hardening_rls.sql` — Granular `SELECT/INSERT/UPDATE/DELETE` RLS across all tables plus review/booking/mode-switch integrity triggers.
+7. `202612160007_ux_and_security_policies.sql` — Explicit `INSERT/UPDATE/DELETE` RLS policies on financial, verification, review, and subscription tables.
+8. `202612160008_locations_mahal_media_review.sql` — Tamil Nadu `locations` hierarchy, Mahal venue/map/capacity/facilities columns on `vendors`, and admin `moderation_status` guard on `vendor_media`.
 
 ### Using Supabase CLI
 ```bash

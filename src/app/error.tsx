@@ -11,7 +11,7 @@ export default function GlobalError({
 }) {
   return (
     <div className="rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xs">
-      <AlertTriangle className="mx-auto h-10 w-10 text-[#7C1D26]" />
+      <AlertTriangle className="mx-auto h-10 w-10 text-[#B42318]" />
       <h2 className="font-display mt-3 text-2xl font-bold text-[#1B1615]">
         Something went wrong
       </h2>
@@ -21,7 +21,7 @@ export default function GlobalError({
       <button
         type="button"
         onClick={() => reset()}
-        className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#7C1D26] px-4 py-2 text-xs font-semibold text-white hover:bg-[#581219]"
+        className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#B42318] px-4 py-2 text-xs font-semibold text-white hover:bg-[#8A1C13]"
       >
         <RotateCcw className="h-3.5 w-3.5" />
         <span>Try Again</span>

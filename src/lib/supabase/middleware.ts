@@ -27,10 +27,14 @@ export async function updateSessionAndGuardRoutes(request: NextRequest) {
   });
 
   const pathname = request.nextUrl.pathname;
+  const isAdminLogin = pathname === "/admin/login";
+  const isAdminRoute =
+    !isAdminLogin && matchesPrefix(pathname, PROTECTED_ADMIN_PREFIXES);
+
   const requiresAuth =
     matchesPrefix(pathname, PROTECTED_CUSTOMER_PREFIXES) ||
     matchesPrefix(pathname, PROTECTED_VENDOR_PREFIXES) ||
-    matchesPrefix(pathname, PROTECTED_ADMIN_PREFIXES);
+    isAdminRoute;
 
   if (!isSupabaseConfigured()) {
     return response;
@@ -63,12 +67,14 @@ export async function updateSessionAndGuardRoutes(request: NextRequest) {
 
   if (requiresAuth && !user) {
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("redirectTo", pathname);
+    loginUrl.pathname = isAdminRoute ? "/admin/login" : "/login";
+    if (!isAdminRoute) {
+      loginUrl.searchParams.set("redirectTo", pathname);
+    }
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && matchesPrefix(pathname, PROTECTED_ADMIN_PREFIXES)) {
+  if (user && isAdminRoute) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role, is_active")
@@ -88,8 +94,6 @@ export async function updateSessionAndGuardRoutes(request: NextRequest) {
   }
 
   if (user && pathname === "/vendor") {
-    // Allow access to /vendor only if user owns a vendor record (pending or approved);
-    // otherwise guide to /vendor/register.
     const { data: vendor } = await supabase
       .from("vendors")
       .select("id")

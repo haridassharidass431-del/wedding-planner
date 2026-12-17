@@ -19,47 +19,137 @@ export async function GET(request: Request) {
     return NextResponse.json({
       source: "not_configured",
       vendors: [],
+      page: 1,
+      limit: 12,
+      totalCount: 0,
+      totalPages: 0,
       message: "Supabase is not configured yet.",
     });
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ vendors: [] });
+    return NextResponse.json({
+      vendors: [],
+      page: 1,
+      limit: 12,
+      totalCount: 0,
+      totalPages: 0,
+    });
   }
 
   const { searchParams } = new URL(request.url);
-  const district = searchParams.get("district");
-  const category = searchParams.get("category");
+  const district = searchParams.get("district")?.trim();
+  const town = searchParams.get("town")?.trim();
+  const pinCode = searchParams.get("pinCode")?.trim();
+  const category = searchParams.get("category")?.trim();
   const q = searchParams.get("q")?.trim();
+  const maxPriceRaw = searchParams.get("maxPrice");
+  const minRatingRaw = searchParams.get("minRating");
+  const page = Math.max(1, Number.parseInt(searchParams.get("page") ?? "1", 10) || 1);
+  const limit = Math.min(
+    48,
+    Math.max(1, Number.parseInt(searchParams.get("limit") ?? "12", 10) || 12)
+  );
+  const maxPrice =
+    maxPriceRaw && Number(maxPriceRaw) > 0 ? Number(maxPriceRaw) : null;
+  const minRating =
+    minRatingRaw && Number(minRatingRaw) > 0 ? Number(minRatingRaw) : null;
 
   let query = supabase
     .from("vendors")
     .select(
-      "id, slug, business_name_en, business_name_ta, category, district, city_area, description_en, description_ta, starting_price_inr, approval_status, is_featured, cover_image_url"
+      "id, slug, business_name_en, business_name_ta, category, state, district, town_city, locality, pin_code, city_area, address, google_maps_url, latitude, longitude, capacity_seating, capacity_dining, facilities, service_districts, description_en, description_ta, starting_price_inr, approval_status, is_featured, cover_image_url",
+      { count: "exact" }
     )
     .eq("approval_status", "approved")
     .order("is_featured", { ascending: false })
     .order("created_at", { ascending: false });
 
   if (district) {
-    query = query.eq("district", district);
+    query = query.or(
+      `district.eq.${district},service_districts.cs.{${district}}`
+    );
+  }
+  if (town) {
+    query = query.ilike("town_city", `%${town}%`);
+  }
+  if (pinCode) {
+    query = query.eq("pin_code", pinCode);
   }
   if (category) {
     query = query.eq("category", category);
   }
+  if (maxPrice) {
+    query = query.lte("starting_price_inr", maxPrice);
+  }
   if (q) {
     query = query.or(
-      `business_name_en.ilike.%${q}%,business_name_ta.ilike.%${q}%,city_area.ilike.%${q}%`
+      `business_name_en.ilike.%${q}%,business_name_ta.ilike.%${q}%,city_area.ilike.%${q}%,town_city.ilike.%${q}%,locality.ilike.%${q}%`
     );
   }
 
-  const { data, error } = await query.limit(50);
+  const from = (page - 1) * limit;
+  const to = from + limit - 1;
+  const [{ data, count, error }, { data: statsData }] = await Promise.all([
+    minRating ? query.limit(100) : query.range(from, to),
+    supabase
+      .from("vendor_leaderboard")
+      .select("vendor_id, average_rating, review_count"),
+  ]);
+
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ source: "supabase", vendors: data ?? [] });
+  const statsMap = new Map<
+    string,
+    { average_rating: number; review_count: number }
+  >();
+  (
+    (statsData as
+      | { vendor_id: string; average_rating: number | null; review_count: number | null }[]
+      | null) ?? []
+  ).forEach((s) => {
+    statsMap.set(s.vendor_id, {
+      average_rating: Number(s.average_rating ?? 0),
+      review_count: Number(s.review_count ?? 0),
+    });
+  });
+
+  const enriched = (data ?? []).map((v) => {
+    const st = statsMap.get(v.id);
+    return {
+      ...v,
+      average_rating: st?.average_rating,
+      review_count: st?.review_count,
+    };
+  });
+
+  if (minRating) {
+    const ratingFiltered = enriched.filter(
+      (v) => (v.average_rating ?? 0) >= minRating
+    );
+    const totalCount = ratingFiltered.length;
+    return NextResponse.json({
+      source: "supabase",
+      vendors: ratingFiltered.slice(from, to + 1),
+      page,
+      limit,
+      totalCount,
+      totalPages: Math.ceil(totalCount / limit),
+    });
+  }
+
+  const totalCount = count ?? enriched.length;
+  return NextResponse.json({
+    source: "supabase",
+    vendors: enriched,
+    page,
+    limit,
+    totalCount,
+    totalPages: Math.ceil(totalCount / limit),
+  });
 }
 
 export async function POST(request: Request) {
@@ -109,6 +199,9 @@ export async function POST(request: Request) {
     }
 
     const slug = slugifyBusinessName(parsed.data.businessNameEn);
+    const cityAreaFallback = [parsed.data.locality, parsed.data.townCity]
+      .filter(Boolean)
+      .join(", ");
 
     const { data, error } = await supabase
       .from("vendors")
@@ -118,9 +211,20 @@ export async function POST(request: Request) {
         business_name_en: parsed.data.businessNameEn,
         business_name_ta: parsed.data.businessNameTa ?? null,
         category: parsed.data.category,
+        state: parsed.data.state,
         district: parsed.data.district,
-        city_area: parsed.data.cityArea ?? null,
+        town_city: parsed.data.townCity || null,
+        locality: parsed.data.locality || null,
+        pin_code: parsed.data.pinCode || null,
+        city_area: parsed.data.cityArea || cityAreaFallback || null,
         address: parsed.data.address,
+        google_maps_url: parsed.data.googleMapsUrl || null,
+        latitude: parsed.data.latitude ?? null,
+        longitude: parsed.data.longitude ?? null,
+        capacity_seating: parsed.data.capacitySeating ?? null,
+        capacity_dining: parsed.data.capacityDining ?? null,
+        facilities: parsed.data.facilities ?? [],
+        service_districts: parsed.data.serviceDistricts ?? [parsed.data.district],
         description_en: parsed.data.descriptionEn,
         description_ta: parsed.data.descriptionTa ?? null,
         contact_email: parsed.data.contactEmail,
@@ -138,13 +242,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
+    if (parsed.data.ownerFullName) {
+      await supabase
+        .from("profiles")
+        .update({ full_name: parsed.data.ownerFullName })
+        .eq("id", ctx.userId);
+    }
+
     await supabase.from("activity_logs").insert({
       actor_id: ctx.userId,
       actor_role: ctx.profile.role,
       action: "vendor_application_submitted",
       entity_type: "vendor",
       entity_id: data.id,
-      metadata: { district: parsed.data.district, category: parsed.data.category },
+      metadata: {
+        district: parsed.data.district,
+        town: parsed.data.townCity ?? null,
+        category: parsed.data.category,
+      },
     });
 
     return NextResponse.json(

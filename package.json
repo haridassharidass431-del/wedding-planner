@@ -2,6 +2,7 @@
   "name": "haventra",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "HAVENTRA - Bilingual (Tamil + English) Event Discovery & Booking Marketplace for Tamil Nadu",
   "scripts": {
     "dev": "next dev",

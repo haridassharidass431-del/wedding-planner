@@ -1,17 +1,5 @@
-import { getServerAuthContext } from "@/lib/auth/guards";
-import { getServerSmsConfig, isSupabaseConfigured } from "@/lib/env";
-import { ProfileClient } from "@/components/customer/ProfileClient";
+import { redirect } from "next/navigation";
 
-export default async function ProfilePage() {
-  const supabaseReady = isSupabaseConfigured();
-  const smsConfig = getServerSmsConfig();
-  const authCtx = await getServerAuthContext();
-
-  return (
-    <ProfileClient
-      profile={authCtx?.profile ?? null}
-      smsReady={smsConfig.isConfigured}
-      supabaseReady={supabaseReady}
-    />
-  );
+export default function ProfileRedirectPage() {
+  redirect("/customer/settings");
 }

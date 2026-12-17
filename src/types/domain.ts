@@ -10,6 +10,8 @@ export type VendorApprovalStatus =
   | "rejected"
   | "suspended";
 
+export type MediaModerationStatus = "pending" | "approved" | "rejected";
+
 export type BookingStatus =
   | "pending"
   | "accepted"
@@ -67,8 +69,22 @@ export interface VendorSummary {
   business_name_en: string;
   business_name_ta: string | null;
   category: string;
+  state?: string | null;
   district: string;
+  town_city?: string | null;
+  locality?: string | null;
+  pin_code?: string | null;
   city_area: string | null;
+  address?: string | null;
+  contact_email?: string | null;
+  contact_mobile?: string | null;
+  google_maps_url?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  capacity_seating?: number | null;
+  capacity_dining?: number | null;
+  facilities?: string[];
+  service_districts?: string[];
   description_en: string | null;
   description_ta: string | null;
   starting_price_inr: number;
@@ -77,6 +93,20 @@ export interface VendorSummary {
   cover_image_url: string | null;
   average_rating?: number;
   review_count?: number;
+}
+
+export interface VendorMediaItem {
+  id: string;
+  vendor_id: string;
+  media_kind: "photo" | "reel";
+  storage_path: string;
+  public_url: string | null;
+  caption_en: string | null;
+  caption_ta: string | null;
+  is_cover: boolean;
+  moderation_status: MediaModerationStatus;
+  rejection_reason?: string | null;
+  created_at: string;
 }
 
 export interface VendorServiceItem {
@@ -160,5 +190,21 @@ export interface SupportTicketItem {
   message: string;
   status: "open" | "in_progress" | "resolved" | "closed";
   admin_response: string | null;
+  created_at: string;
+}
+
+export interface VendorVerificationItem {
+  id: string;
+  vendor_id: string;
+  document_type:
+    | "gst_certificate"
+    | "pan_card"
+    | "aadhaar_masked"
+    | "trade_license"
+    | "venue_proof";
+  storage_path: string;
+  document_number_masked: string | null;
+  verification_status: "pending" | "verified" | "rejected";
+  reviewer_notes: string | null;
   created_at: string;
 }

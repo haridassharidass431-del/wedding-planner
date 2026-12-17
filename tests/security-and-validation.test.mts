@@ -4,8 +4,14 @@ import path from "node:path";
 import test from "node:test";
 
 import { BRANDING } from "../src/lib/constants/branding.ts";
+import { EVENT_OCCASIONS } from "../src/lib/constants/categories.ts";
 import { FUTURE_DELIVERY_MODULE } from "../src/lib/constants/delivery.ts";
 import { TAMIL_NADU_DISTRICTS } from "../src/lib/constants/districts.ts";
+import {
+  findLocationByPinCode,
+  SUPPORTED_STATES,
+} from "../src/lib/constants/locations.ts";
+import { SHOWCASE_VENDORS } from "../src/data/catalogPreview.ts";
 import { getServerSmsConfig } from "../src/lib/env.ts";
 import { getDictionary } from "../src/lib/i18n/dictionary.ts";
 import { formatINR } from "../src/lib/utils/format.ts";
@@ -14,8 +20,15 @@ import { gmailOtpSchema, mobileOtpRequestSchema } from "../src/lib/validation/au
 import { createBookingSchema } from "../src/lib/validation/booking.ts";
 import {
   accountModeSwitchSchema,
+  adminAccountStatusSchema,
+  adminMediaModerationSchema,
   adminSettingsUpdateSchema,
+  adminStaffPermissionSchema,
+  adminTicketReplySchema,
   passwordSignInSchema,
+  vendorMediaRegisterSchema,
+  vendorServiceUpdateSchema,
+  vendorVerificationRegisterSchema,
 } from "../src/lib/validation/marketplace.ts";
 import { vendorRegistrationSchema } from "../src/lib/validation/vendor.ts";
 
@@ -145,6 +158,125 @@ test("Client components never reference SUPABASE_SERVICE_ROLE_KEY", () => {
       content.includes("SUPABASE_SERVICE_ROLE_KEY"),
       false,
       `Client component ${file} must never reference SUPABASE_SERVICE_ROLE_KEY`
+    );
+  }
+});
+
+test("Vendor service update, media, KYC, and admin RBAC schemas validate strictly", () => {
+  assert.equal(
+    vendorServiceUpdateSchema.safeParse({
+      serviceId: "00000000-0000-4000-8000-000000000101",
+      priceInr: 45000,
+    }).success,
+    true
+  );
+  assert.equal(
+    vendorMediaRegisterSchema.safeParse({
+      mediaKind: "photo",
+      storagePath: "uid-123/hall.jpg",
+    }).success,
+    true
+  );
+  assert.equal(
+    vendorVerificationRegisterSchema.safeParse({
+      documentType: "trade_license",
+      storagePath: "uid-123/license.pdf",
+    }).success,
+    true
+  );
+  assert.equal(
+    adminStaffPermissionSchema.safeParse({
+      staffUserId: "00000000-0000-4000-8000-000000000101",
+      canApproveVendors: true,
+      canManageCustomers: false,
+      canManageBookings: true,
+      canViewActivityLogs: true,
+      canManageStaff: false,
+    }).success,
+    true
+  );
+  assert.equal(
+    adminTicketReplySchema.safeParse({
+      ticketId: "00000000-0000-4000-8000-000000000101",
+      status: "resolved",
+      adminResponse: "Your booking date has been verified with the vendor.",
+    }).success,
+    true
+  );
+  assert.equal(
+    adminAccountStatusSchema.safeParse({
+      userId: "00000000-0000-4000-8000-000000000101",
+      isActive: false,
+    }).success,
+    true
+  );
+  assert.equal(
+    adminMediaModerationSchema.safeParse({ decision: "approved" }).success,
+    true
+  );
+});
+
+test("All 38 Tamil Nadu districts, PIN lookup, and honest Mahal placeholder policy pass", () => {
+  assert.equal(TAMIL_NADU_DISTRICTS.length, 38);
+  assert.equal(SUPPORTED_STATES[0]?.nameEn, "Tamil Nadu");
+
+  const pinMatch = findLocationByPinCode("610001");
+  assert.equal(pinMatch?.districtSlug, "thiruvarur");
+  assert.equal(pinMatch?.townEn, "Thiruvarur");
+
+  for (const v of SHOWCASE_VENDORS) {
+    assert.equal(
+      v.cover_image_url,
+      null,
+      `Showcase vendor ${v.slug} must use honest placeholder rather than stock photos`
+    );
+  }
+
+  assert.equal(
+    vendorRegistrationSchema.safeParse({
+      businessNameEn: "Sri Murugan Mahal",
+      category: "kalyana-mandapam",
+      district: "thiruvarur",
+      pinCode: "610001",
+      address: "South Main Street, Thiruvarur",
+      googleMapsUrl: "https://evil.example.com/phish",
+      descriptionEn: "Air conditioned heritage hall for weddings and receptions.",
+      contactEmail: "owner@gmail.com",
+      contactMobile: "+919876543210",
+      startingPriceInr: 75000,
+    }).success,
+    false
+  );
+});
+
+test("Customer app exposes 7 core event categories and zero fake showcase imports", () => {
+  assert.deepEqual(
+    EVENT_OCCASIONS.map((o) => o.nameEn),
+    [
+      "Wedding",
+      "Reception",
+      "Engagement",
+      "Birthday",
+      "Baby Shower",
+      "Corporate Events",
+      "Other Functions",
+    ]
+  );
+
+  const customerFiles = [
+    "src/app/page.tsx",
+    "src/app/explore/page.tsx",
+    "src/app/vendors/[slug]/page.tsx",
+    "src/app/reels/page.tsx",
+    "src/components/layout/RightRail.tsx",
+  ];
+
+  for (const relPath of customerFiles) {
+    const source = fs.readFileSync(path.join(process.cwd(), relPath), "utf8");
+    assert.equal(
+      source.includes("catalogPreview") || source.includes("SHOWCASE_"),
+      false,
+      `Customer file ${relPath} must not import fake showcase data`
     );
   }
 });

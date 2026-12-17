@@ -148,15 +148,15 @@ export function LoginClient({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="rounded-3xl border border-[#E8DBC5] bg-white p-6 shadow-xs">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#F5E6C4] px-3 py-1 text-xs font-semibold text-[#6E490E]">
-          <ShieldCheck className="h-4 w-4 text-[#7C1D26]" />
+      <div className="rounded-3xl border border-[#C9A24A]/35 bg-white p-6 shadow-xs">
+        <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF1C2] px-3 py-1 text-xs font-semibold text-[#755200]">
+          <ShieldCheck className="h-4 w-4 text-[#8B1428]" />
           <span>HAVENTRA Unified Identity</span>
         </div>
-        <h1 className="font-display mt-3 text-2xl sm:text-3xl font-bold text-[#1B1615]">
+        <h1 className="font-display mt-3 text-2xl sm:text-3xl font-bold text-[#29221E]">
           {t.auth.title}
         </h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-[#5F5551]">{t.auth.subtitle}</p>
+        <p className="mt-1.5 text-xs sm:text-sm text-[#5E524C]">{t.auth.subtitle}</p>
 
         {!supabaseReady && (
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
@@ -168,14 +168,14 @@ export function LoginClient({
         )}
 
         {/* Auth Method Switcher */}
-        <div className="mt-5 flex gap-2 border-b border-[#EFE5D5] pb-3">
+        <div className="mt-5 flex gap-2 border-b border-[#C9A24A]/35 pb-3">
           <button
             type="button"
             onClick={() => setAuthTab("password")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+            className={`min-h-[40px] inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
               authTab === "password"
-                ? "bg-[#7C1D26] text-white"
-                : "bg-[#FCF9F2] text-[#3F3735] border border-[#E8DBC5]"
+                ? "bg-[#8B1428] text-white"
+                : "bg-[#FFF8EC] text-[#29221E] border border-[#C9A24A]/35"
             }`}
           >
             <Lock className="h-3.5 w-3.5" />
@@ -184,10 +184,10 @@ export function LoginClient({
           <button
             type="button"
             onClick={() => setAuthTab("otp")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+            className={`min-h-[40px] inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
               authTab === "otp"
-                ? "bg-[#7C1D26] text-white"
-                : "bg-[#FCF9F2] text-[#3F3735] border border-[#E8DBC5]"
+                ? "bg-[#8B1428] text-white"
+                : "bg-[#FFF8EC] text-[#29221E] border border-[#C9A24A]/35"
             }`}
           >
             <KeyRound className="h-3.5 w-3.5" />
@@ -203,8 +203,8 @@ export function LoginClient({
                 onClick={() => setMode("signin")}
                 className={
                   mode === "signin"
-                    ? "text-[#7C1D26] underline underline-offset-4"
-                    : "text-[#5F5551]"
+                    ? "text-[#8B1428] underline underline-offset-4"
+                    : "text-[#5E524C]"
                 }
               >
                 {t.auth.signInBtn}
@@ -214,8 +214,8 @@ export function LoginClient({
                 onClick={() => setMode("signup")}
                 className={
                   mode === "signup"
-                    ? "text-[#7C1D26] underline underline-offset-4"
-                    : "text-[#5F5551]"
+                    ? "text-[#8B1428] underline underline-offset-4"
+                    : "text-[#5E524C]"
                 }
               >
                 {t.auth.signUpBtn}
@@ -226,7 +226,7 @@ export function LoginClient({
               {mode === "signup" && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-[#3F3735]">
+                    <label className="block text-xs font-semibold text-[#29221E]">
                       {t.auth.fullNameLabel}
                     </label>
                     <input
@@ -234,17 +234,17 @@ export function LoginClient({
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#C9A24A]/50 bg-[#FFF8EC] px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#3F3735]">
+                    <label className="block text-xs font-semibold text-[#29221E]">
                       District
                     </label>
                     <select
                       value={district}
                       onChange={(e) => setDistrict(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#C9A24A]/50 bg-[#FFF8EC] px-3.5 py-2.5 text-sm"
                     >
                       {TAMIL_NADU_DISTRICTS.map((d) => (
                         <option key={d.slug} value={d.slug}>
@@ -257,7 +257,7 @@ export function LoginClient({
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#3F3735]">
+                <label className="block text-xs font-semibold text-[#29221E]">
                   {t.auth.emailLabel}
                 </label>
                 <input
@@ -265,12 +265,12 @@ export function LoginClient({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#C9A24A]/50 bg-[#FFF8EC] px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#3F3735]">
+                <label className="block text-xs font-semibold text-[#29221E]">
                   {t.auth.passwordLabel}
                 </label>
                 <input
@@ -279,14 +279,14 @@ export function LoginClient({
                   minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#DFCDAE] bg-[#FCF9F2] px-3.5 py-2.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#C9A24A]/50 bg-[#FFF8EC] px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={pwStatus.type === "loading"}
-                className="w-full rounded-xl bg-[#7C1D26] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#581219] disabled:opacity-60"
+                className="min-h-[46px] w-full rounded-xl bg-[#8B1428] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#6E0F1F] disabled:opacity-60"
               >
                 {pwStatus.type === "loading"
                   ? "Processing..."
@@ -316,13 +316,13 @@ export function LoginClient({
         ) : (
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             {/* Gmail OTP */}
-            <div className="rounded-2xl border border-[#EFE5D5] bg-[#FCF9F2] p-4">
+            <div className="rounded-2xl border border-[#EAD9BF] bg-[#FFF8EC] p-4">
               <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#1B1615]">
-                  <Mail className="h-4 w-4 text-[#7C1D26]" />
+                <div className="flex items-center gap-2 text-xs font-bold text-[#29221E]">
+                  <Mail className="h-4 w-4 text-[#8B1428]" />
                   <span>{t.auth.gmailLabel}</span>
                 </div>
-                <span className="text-[10px] font-semibold text-[#5F5551]">
+                <span className="text-[10px] font-semibold text-[#5E524C]">
                   {supabaseReady ? "Ready" : "Env Required"}
                 </span>
               </div>
@@ -334,30 +334,30 @@ export function LoginClient({
                   value={gmail}
                   onChange={(e) => setGmail(e.target.value)}
                   placeholder={t.auth.gmailPlaceholder}
-                  className="w-full rounded-xl border border-[#DFCDAE] bg-white px-3 py-2 text-xs sm:text-sm"
+                  className="w-full rounded-xl border border-[#C9A24A]/50 bg-white px-3 py-2 text-xs sm:text-sm"
                 />
                 <button
                   type="submit"
                   disabled={emailStatus.type === "loading"}
-                  className="w-full rounded-xl bg-[#7C1D26] px-3 py-2 text-xs font-semibold text-white hover:bg-[#581219]"
+                  className="min-h-[42px] w-full rounded-xl bg-[#8B1428] px-3 py-2 text-xs font-semibold text-white hover:bg-[#6E0F1F]"
                 >
                   {t.auth.sendGmailOtp}
                 </button>
               </form>
 
               {emailStatus.message && (
-                <p className="mt-3 text-xs text-[#3F3735]">{emailStatus.message}</p>
+                <p className="mt-3 text-xs text-[#29221E]">{emailStatus.message}</p>
               )}
             </div>
 
             {/* Mobile OTP */}
-            <div className="rounded-2xl border border-[#EFE5D5] bg-[#FCF9F2] p-4">
+            <div className="rounded-2xl border border-[#C9A24A]/35 bg-[#FFF8EC] p-4">
               <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#1B1615]">
-                  <Phone className="h-4 w-4 text-[#C8922A]" />
+                <div className="flex items-center gap-2 text-xs font-bold text-[#29221E]">
+                  <Phone className="h-4 w-4 text-[#C9A24A]" />
                   <span>{t.auth.mobileLabel}</span>
                 </div>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                <span className="rounded-full bg-[#8B1428] px-2.5 py-0.5 text-[10px] font-semibold text-[#C9A24A]">
                   {smsReady ? smsProvider : "Pending Integration"}
                 </span>
               </div>
@@ -375,12 +375,12 @@ export function LoginClient({
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   placeholder={t.auth.mobilePlaceholder}
-                  className="w-full rounded-xl border border-[#DFCDAE] bg-white px-3 py-2 text-xs sm:text-sm"
+                  className="w-full rounded-xl border border-[#C9A24A]/35 bg-white px-3 py-2 text-xs sm:text-sm"
                 />
                 <button
                   type="submit"
                   disabled={mobileStatus.type === "loading"}
-                  className="w-full rounded-xl border border-[#7C1D26] bg-white px-3 py-2 text-xs font-semibold text-[#7C1D26]"
+                  className="min-h-[42px] w-full rounded-xl border border-violet-700 bg-white px-3 py-2 text-xs font-semibold text-[#8B1428] hover:bg-[#FFF8EC]"
                 >
                   {t.auth.sendMobileOtp}
                 </button>
@@ -394,7 +394,7 @@ export function LoginClient({
         )}
       </div>
 
-      <p className="text-center text-xs text-[#5F5551]">{t.auth.bookingGateNotice}</p>
+      <p className="text-center text-xs text-[#5E524C]">{t.auth.bookingGateNotice}</p>
     </div>
   );
 }
